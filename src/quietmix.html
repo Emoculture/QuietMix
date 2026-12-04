@@ -372,7 +372,7 @@
 .cat{right:7px;bottom:5px;z-index:5;width:39px}
 .foot{border-radius:23px;border:1px solid var(--line);padding:10px 12px;background:color-mix(in srgb,var(--panel) 66%,var(--bg))}
 .foot .pill{min-width:76px}.foot .primary{min-width:112px}
-.deck{display:none}.app.voiceMode .deck,.app.showAdv .deck{display:block}.app.voiceMode,.app.showAdv{grid-template-rows:auto minmax(340px,1fr) auto auto}
+
 .deck .panel{border-radius:20px}.deck .adv{align-items:center}.deck .rowselect{max-width:540px}
 .dark .stage .light{opacity:.35}.dark .stage .ribbons{opacity:.30}.dark .stage:not(.never) .iosTile{background:linear-gradient(154deg,#ffffff1e,color-mix(in srgb,var(--panel) 57%,transparent));border-color:#ffffff38}
 .dark .iosTile::before{background:color-mix(in srgb,var(--panel) 32%,transparent)}
@@ -410,7 +410,7 @@ body{height:100dvh}.app{height:100dvh;min-height:520px}
 .volPillar{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 45%,transparent),color-mix(in srgb,var(--accent) 23%,transparent));border-color:#ffffffe1;box-shadow:0 7px 21px #1c3e7940,inset 0 6px 19px #122f6640,inset 0 -1px 1px #fff7}
 .volFill{background:linear-gradient(150deg,#ffffffed,#f4f8ffd1 69%,#e9f2ffdc);box-shadow:0 -1px 9px #fff9,inset 0 2px 8px #fff9}
 .segment,.top .tools>.pill{background:color-mix(in srgb,var(--panel) 48%,var(--bg));box-shadow:inset 0 1px 1px #ffffffac,0 3px 8px #263e7510}
-.pill:active,.presets button:active,.switch:active{transform:scale(.975)}
+
 .foot .pill,.presets button{transition:transform .19s cubic-bezier(.14,.66,.34,1),background .19s}
 @supports(backdrop-filter:url("#qm-volume-lens")){
  .app:not(.flat) .volumeTile{backdrop-filter:url("#qm-volume-lens") blur(1.7px) saturate(1.27)}
@@ -438,7 +438,7 @@ body{height:100dvh}.app{height:100dvh;min-height:520px}
 .volPillar{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 45%,transparent),color-mix(in srgb,var(--accent) 23%,transparent));border-color:#ffffffe1;box-shadow:0 7px 21px #1c3e7940,inset 0 6px 19px #122f6640,inset 0 -1px 1px #fff7}
 .volFill{background:linear-gradient(150deg,#ffffffed,#f4f8ffd1 69%,#e9f2ffdc);box-shadow:0 -1px 9px #fff9,inset 0 2px 8px #fff9}
 .segment,.top .tools>.pill{background:color-mix(in srgb,var(--panel) 48%,var(--bg));box-shadow:inset 0 1px 1px #ffffffac,0 3px 8px #263e7510}
-.pill:active,.presets button:active,.switch:active{transform:scale(.975)}
+
 .foot .pill,.presets button{transition:transform .19s cubic-bezier(.14,.66,.34,1),background .19s}
 @supports(backdrop-filter:url("#qm-volume-lens")){
  .app:not(.flat) .volumeTile{backdrop-filter:url("#qm-volume-lens") blur(1.7px) saturate(1.27)}
@@ -699,7 +699,31 @@ body{height:100dvh}.app{height:100dvh;min-height:520px}
 background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent);
 }
 </style>
-</head>
+<style id="qm-panel-motion">
+/* Keep the panel in layout during its entire opening and closing motion. */
+#app{--deck-gap:12px;row-gap:0;grid-template-rows:auto minmax(340px,1fr) auto auto}
+#app>.stage,#app>.foot{margin-block-start:var(--deck-gap)}
+@media(max-height:700px){#app{--deck-gap:8px}}
+.deckFold,.advFold{display:grid;grid-template-rows:0fr;min-width:0;transition:grid-template-rows 860ms cubic-bezier(.22,.74,.24,1)}
+.deckFold>.deck,.advFold>.advClip{min-height:0;overflow:hidden}
+.deckFold>.deck{display:block}
+.deckFold .deckInner{padding-block-start:var(--deck-gap)}
+.deckInner,.advClip>.adv{opacity:0;translate:0 -8px;transition:opacity 570ms ease,translate 860ms cubic-bezier(.22,.74,.24,1)}
+.showAdv .deckFold,.voiceMode .deckFold,.showAdv .advFold,.app:not(.voiceMode) .advFold{grid-template-rows:1fr}
+.showAdv .deckInner,.voiceMode .deckInner,.showAdv .advClip>.adv,.app:not(.voiceMode) .advClip>.adv{opacity:1;translate:0 0}
+.advClip>.adv{display:flex}
+.voiceMode .voiceDeckGlass .advFold{grid-column:1/-1}
+.top .tools>#more{display:inline-flex;align-items:center;gap:6px;min-width:87px;justify-content:center}
+.moreText{display:grid;align-items:center;justify-items:center;overflow:hidden}
+.moreText>span{grid-area:1/1;transition:opacity 440ms ease,translate 490ms cubic-bezier(.22,.74,.24,1)}
+.moreText>span+span{opacity:0;translate:0 8px}
+#more[aria-expanded=true] .moreText>span:first-child{opacity:0;translate:0 -8px}
+#more[aria-expanded=true] .moreText>span+span{opacity:1;translate:0 0}
+#more .moreChevron{width:12px;height:12px;transition:rotate 500ms cubic-bezier(.22,.74,.24,1)}
+#more[aria-expanded=true] .moreChevron{rotate:180deg}
+#app button:not(#cat),dialog button{transition:scale 210ms cubic-bezier(.2,.8,.25,1),background-color 220ms ease,color 220ms ease,border-color 220ms ease,box-shadow 220ms ease}
+@media(prefers-reduced-motion:no-preference){#app button:not(#cat):enabled:active,dialog button:enabled:active{scale:.95;transition-duration:115ms}}
+</style></head>
 <body><svg aria-hidden="true" focusable="false" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
   <filter id="liquid-glass-filter" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
     <feTurbulence
@@ -720,14 +744,14 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
     />
   </filter>
 </svg><main id="app" class="app">
-<header class="top"><div class="brand"><img id="brandIcon" alt="" width="53" height="53" hidden><div><small>ПУНКТ УПРАВЛЕНИЯ</small><b id="brandName">QuietMix</b></div></div><div class="tools"><div class="segment" aria-label="Режим"><button data-mode="cap" aria-pressed="true">Авто‑лимит</button><button data-mode="voice" aria-pressed="false">По голосу</button></div><button id="themeToggle" class="pill themeToggle" type="button" data-cmd="theme" title="Включить чёрную тему" aria-label="Включить чёрную тему"><svg class="themeMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg><svg class="themeSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></svg></button><button id="more" class="pill" aria-expanded="false">Ещё</button><button id="tourHelp" class="pill" type="button" aria-label="Как пользоваться QuietMix" title="Открыть короткий тур">?</button></div></header>
+<header class="top"><div class="brand"><img id="brandIcon" alt="" width="53" height="53" hidden><div><small>ПУНКТ УПРАВЛЕНИЯ</small><b id="brandName">QuietMix</b></div></div><div class="tools"><div class="segment" aria-label="Режим"><button data-mode="cap" aria-pressed="true">Авто‑лимит</button><button data-mode="voice" aria-pressed="false">По голосу</button></div><button id="themeToggle" class="pill themeToggle" type="button" data-cmd="theme" title="Включить чёрную тему" aria-label="Включить чёрную тему"><svg class="themeMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg><svg class="themeSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></svg></button><button id="more" class="pill" type="button" aria-expanded="false" aria-controls="extraPanel" aria-label="Ещё"><span class="moreText" aria-hidden="true"><span>Ещё</span><span>Свернуть</span></span><svg class="moreChevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="tourHelp" class="pill" type="button" aria-label="Как пользоваться QuietMix" title="Открыть короткий тур">?</button></div></header>
 <section class="stage" aria-label="Источники звука"><div class="light"></div><div class="mat"></div>
 <svg class="ribbons" viewBox="0 0 1200 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="l1" x2="1" y2="1"><stop stop-color="#83bcff" stop-opacity=".75"/><stop offset="1" stop-color="#c5a5fb" stop-opacity=".71"/></linearGradient><linearGradient id="l2" x2="1" y2="1"><stop stop-color="#68d5db" stop-opacity=".54"/><stop offset="1" stop-color="#8f9cf5" stop-opacity=".55"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M -60 168 C260 -20 419 311 618 155 S890 19 1240 78 L1240 196 C944 104 820 145 666 236 S391 302 -60 264Z" fill="url(#l1)" filter="url(#blur)"/><path d="M -40 342 C260 455 370 176 628 282 S959 438 1240 315 L1240 423 C992 509 805 417 599 353 S252 514 -40 436Z" fill="url(#l2)" filter="url(#blur)"/></svg>
 <svg class="wires" viewBox="0 0 1200 480" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-width="2.1"><path id="w0" d="M343 147 C410 147 429 197 499 197" stroke="#279b78"/><path id="w1" d="M857 147 C790 147 771 197 701 197" stroke="#bf843d"/><path id="w2" d="M343 331 C410 331 429 281 499 281" stroke="#597ddd"/><path id="w3" d="M857 331 C790 331 771 281 701 281" stroke="#9e70ba"/></g></svg>
 <div class="mid"><div class="sphere"><svg viewBox="0 0 200 200" class="ring" aria-hidden="true"><circle class="rim" cx="100" cy="100" r="95"/><circle id="arc" class="arc" cx="100" cy="100" r="95" pathLength="100" stroke-dasharray="65 100"/></svg><div id="centerCaption" class="cap">Макс. громкость</div><div id="center" class="num">65%</div><div id="centerHint" class="hint">Готов к запуску</div><svg id="miniWave" class="miniWave" viewBox="0 0 110 24" hidden aria-hidden="true"><polyline id="miniLine" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
 <div class="empty" id="empty">Включи музыку или видео, чтобы появились источники.</div>
 <button id="cat" class="cat asleep" type="button" aria-label="Погладить кота QuietMix" title="Погладить кота"><svg viewBox="0 0 70 50" aria-hidden="true"><path d="M51 34 C74 34 61 10 54 18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 30 L12 10 Q12 6 16 9 L24 16 H37 L47 9 Q50 7 50 12 L50 28 Q56 34 50 40 Q46 45 32 45 Q17 45 12 40 Q7 35 12 30Z" fill="var(--soft)" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><ellipse class="eye" cx="25" cy="30" rx="2.2" ry="3.7"/><ellipse class="eye" cx="38" cy="30" rx="2.2" ry="3.7"/><path d="M29 36 Q32 33 35 36 Q32 39 29 36"/></g></svg></button></section>
-<section class="deck"><div class="panel voiceDeckGlass"><div class="label" id="entryTitle">Источники звука</div><div class="desc" id="entryDesc">Приложения появятся сами. У каждого можно задать свой максимум.</div><div class="rowselect" id="voiceInputs" hidden>
+<div class="deckFold" id="extraPanel" inert><section class="deck"><div class="deckInner"><div class="panel voiceDeckGlass"><div class="label" id="entryTitle">Источники звука</div><div class="desc" id="entryDesc">Приложения появятся сами. У каждого можно задать свой максимум.</div><div class="rowselect" id="voiceInputs" hidden>
 <label class="voiceField voiceDevice" for="device">
 <span class="voiceFieldIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg></span>
 <span class="voiceControl"><span class="voiceName">Микрофон</span><select id="device" aria-label="Микрофон"></select></span>
@@ -736,7 +760,7 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
 <span class="voiceFieldIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4v16m7-16v16m7-16v16"/><circle cx="5" cy="8" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="19" cy="10" r="2"/></svg></span>
 <span class="voiceControl"><span class="voiceName">Профиль</span><select id="profile" aria-label="Профиль"><option value="0">Мой</option><option value="1">Игра</option><option value="2">Звонок</option><option value="3">Музыка</option></select></span>
 <svg class="voiceChevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></label>
-<button id="micCheckOpen" class="pill" type="button">Тест микрофона</button></div><div class="adv"><button class="pill" data-cmd="scan">Обновить список</button><button id="peakToggle" type="button" class="pill peakToggle" role="switch" aria-checked="false" data-cmd="peak">Защита от всплесков · выкл.</button><button class="pill voice" data-cmd="calibrate">Автопорог</button><button class="pill voice" data-cmd="behavior">Настройки звука</button><label class="pill voice thresholdBox">Порог <input id="threshold" type="range" min="-60" max="-15" value="-38" aria-label="Порог микрофона"><output id="thresholdText">−38 дБ</output></label></div><div id="peakNote" class="capExtra">Отметь нужные приложения кнопкой с молнией на карточках. Первый резкий пик может пройти.</div></div><div class="panel"><div class="label" id="targetTitle">Общий максимум: 65%</div><div class="set"><input id="target" type="range" min="0" max="100" value="65" aria-label="Общий максимум"></div><div id="presets" class="presets"></div></div></section>
+<button id="micCheckOpen" class="pill" type="button">Тест микрофона</button></div><div class="advFold" inert><div class="advClip"><div class="adv"><button class="pill" data-cmd="scan">Обновить список</button><button id="peakToggle" type="button" class="pill peakToggle" role="switch" aria-checked="false" data-cmd="peak">Защита от всплесков · выкл.</button><button class="pill voice" data-cmd="calibrate">Автопорог</button><button class="pill voice" data-cmd="behavior">Настройки звука</button><label class="pill voice thresholdBox">Порог <input id="threshold" type="range" min="-60" max="-15" value="-38" aria-label="Порог микрофона"><output id="thresholdText">−38 дБ</output></label></div></div></div><div id="peakNote" class="capExtra">Отметь нужные приложения кнопкой с молнией на карточках. Первый резкий пик может пройти.</div></div><div class="panel"><div class="label" id="targetTitle">Общий максимум: 65%</div><div class="set"><input id="target" type="range" min="0" max="100" value="65" aria-label="Общий максимум"></div><div id="presets" class="presets"></div></div></div></section></div>
 <footer class="foot voiceFootGlass">
 <div class="status" role="status">
 <span class="footBadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h3l3-6 4 12 3-6h5"/></svg></span>
@@ -776,7 +800,7 @@ const scrollGlass=element("span","qmScrollGlass"),scrollThumb=element("span","qm
 scrollGlass.hidden=true;scrollGlass.setAttribute("aria-hidden","true");
 scrollThumb.append(scrollShine);scrollGlass.append(scrollThumb);
 matrix.classList.add("qmGlassScroll");board.append(boardHead,matrix,boardFoot,scrollGlass);control.append(volumeTile,board);stage.append(control);
-document.querySelector(".deck").lastElementChild.hidden=true;
+document.querySelector(".deckInner").lastElementChild.hidden=true;
 const hero=document.querySelector(".sphere");
 
 const svgNS="http://www.w3.org/2000/svg";
@@ -998,6 +1022,7 @@ function render(s){state=s;const isCap=s.mode==="cap";
  renderMicCheck(s,isCap);
  let app=$("app");for(const [k,v] of Object.entries(s.colors||{}))app.style.setProperty("--"+k,v);
  for(const [k,v] of Object.entries({flat:!s.glass,dark:s.dark,noGlow:!s.glow,noDots:!s.grid,noPet:!s.pet,radar:s.ring===1,eclipse:s.ring===2,showAdv:adv,voiceMode:!isCap}))app.classList.toggle(k,v);
+ $("extraPanel").inert=isCap&&!adv;document.querySelector(".advFold").inert=!adv;
  const themeAction=s.dark?"Включить светлую тему":"Включить чёрную тему";set($("themeToggle"),"aria-label",themeAction);set($("themeToggle"),"title",themeAction);
  document.body.style.background=s.colors.bg;const brand=$("brandIcon");if(s.logo&&!brand.getAttribute("src")){brand.src=s.logo;brand.hidden=false;}
  for(let b of document.querySelectorAll("[data-mode]"))set(b,"aria-pressed",b.dataset.mode===s.mode);
@@ -1026,7 +1051,7 @@ function render(s){state=s;const isCap=s.mode==="cap";
 }
 for(let b of document.querySelectorAll("[data-cmd]"))b.onclick=()=>post(b.dataset.cmd);
 for(let b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{matrix.scrollTop=0;post("mode",{value:b.dataset.mode});};
-$("more").onclick=()=>{adv=!adv;set($("more"),"aria-expanded",adv);txt("more",adv?"Свернуть":"Ещё");if(state)render(state);};
+$("more").onclick=()=>{adv=!adv;set($("more"),"aria-expanded",adv);set($("more"),"aria-label",adv?"Свернуть":"Ещё");if(state)render(state);};
 
 $("target").onpointerdown=()=>drag=true;window.addEventListener("pointerup",()=>drag=false);$("target").onpointercancel=()=>drag=false;
 $("target").oninput=e=>{let v=+e.target.value;pillar.style.setProperty("--v",v+"%");txt("targetTitle",(state&&state.mode==="voice"?"Приглушение: ":"Общий максимум: ")+v+"%");post("amount",{value:v});};

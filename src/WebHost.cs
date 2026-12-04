@@ -401,6 +401,26 @@ namespace QuietMix {
         dom=await web.CoreWebView2.ExecuteScriptAsync("window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('.volumeTile').style.getPropertyValue('--px')==='73%'");
         if(dom!="true")throw new InvalidOperationException("Specular highlight did not follow synthetic pointer");
         using(var fs=File.Create(shotPath))await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,fs);
+        await web.CoreWebView2.ExecuteScriptAsync("(()=>{const b=document.querySelector('#more');window.qmPanelWidth=b.offsetWidth;window.qmPanelClosedY=document.querySelector('.foot').getBoundingClientRect().top;b.focus();b.click();})()");
+        await Task.Delay(180);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("(()=>{const b=document.querySelector('#more'),p=document.querySelector('.deckFold');return b.getAttribute('aria-expanded')==='true'&&b.offsetWidth===window.qmPanelWidth&&!p.inert&&(matchMedia('(prefers-reduced-motion: reduce)').matches||p.getAnimations().some(a=>a.transitionProperty==='grid-template-rows'&&a.effect.getTiming().duration===860&&a.playState==='running'));})()");
+        if(dom!="true")throw new InvalidOperationException("More did not animate the panel or the button width changed");
+        await Task.Delay(830);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("!document.querySelector('.advFold').inert&&document.querySelector('#peakToggle').getBoundingClientRect().width>0&&getComputedStyle(document.querySelector('.moreText span+span')).opacity==='1'");
+        if(dom!="true"){
+            var details=await web.CoreWebView2.ExecuteScriptAsync("(()=>{const q=s=>document.querySelector(s),p=q('.advFold'),b=q('#peakToggle'),t=q('.moreText span+span');return {inert:p.inert,width:b.getBoundingClientRect().width,hidden:b.hidden,opacity:getComputedStyle(t).opacity,display:getComputedStyle(b).display,mode:q('#app').className};})()");
+            using(var picture=File.Create(Path.Combine(Path.GetDirectoryName(shotPath),"More-Debug.png")))await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,picture);
+            throw new InvalidOperationException("More did not settle into its open state: "+details);
+        }
+        using(var picture=File.Create(Path.Combine(Path.GetDirectoryName(shotPath),"QuietMix-Auto-More.png")))await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,picture);
+        await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#more').click()");
+        await Task.Delay(150);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('.deckFold').inert&&document.querySelector('.advFold').inert&&(matchMedia('(prefers-reduced-motion: reduce)').matches||document.querySelector('.deckFold').getBoundingClientRect().height>0)");
+        if(dom!="true")throw new InvalidOperationException("More did not animate shut or block focus");
+        await Task.Delay(810);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('.deckFold').getBoundingClientRect().height<1&&Math.abs(document.querySelector('.foot').getBoundingClientRect().top-window.qmPanelClosedY)<2");
+        if(dom!="true")throw new InvalidOperationException("Closing More left a blank row or shifted the footer");
+        Console.WriteLine("PASS: More opens and closes smoothly, its label does not shift adjacent buttons, and hidden settings cannot receive focus.");
         await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-mode=voice]').click()");
         await Task.Delay(350);
         dom=await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#centerCaption').textContent==='Микрофон'");
