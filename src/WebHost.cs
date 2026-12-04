@@ -317,7 +317,7 @@ namespace QuietMix {
       }
       if(shotPath!=null&&cmd=="micCheckStart"){if(webTest=="voice")previewCheck=0;SendWeb();return;}
       if(shotPath!=null&&cmd=="micCheckStop"){previewCheck=-1;SendWeb();return;}
-      if(shotPath!=null){if(cmd=="mode"&&Str(msg,"value")=="voice"){webTest="voice";SendWeb();}else if(cmd=="testSources"){webDemoMany=Number(msg,"value",0,1)==1;SendWeb();}return;}
+      if(shotPath!=null){if(cmd=="mode"){webTest=Str(msg,"value")=="voice"?"voice":"cap";SendWeb();}else if(cmd=="testSources"){webDemoMany=Number(msg,"value",0,1)==1;SendWeb();}return;}
       if(!browserReady||webModal)return;
       var key=Str(msg,"key");
       bool validKey=key!=null&&key.Length<=255&&outputs.Known.Contains(key,StringComparer.OrdinalIgnoreCase);
@@ -421,6 +421,21 @@ namespace QuietMix {
         dom=await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('.deckFold').getBoundingClientRect().height<1&&Math.abs(document.querySelector('.foot').getBoundingClientRect().top-window.qmPanelClosedY)<2");
         if(dom!="true")throw new InvalidOperationException("Closing More left a blank row or shifted the footer");
         Console.WriteLine("PASS: More opens and closes smoothly, its label does not shift adjacent buttons, and hidden settings cannot receive focus.");
+        await web.CoreWebView2.ExecuteScriptAsync("window.qmCapsuleX=()=>new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.segment'),'::before').transform).m41;document.querySelector('[data-mode=voice]').click()");
+        await Task.Delay(150);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("(()=>{const b=document.querySelector('[data-mode=voice]'),x=window.qmCapsuleX();return b.getAttribute('aria-pressed')==='true'&&(matchMedia('(prefers-reduced-motion: reduce)').matches||x>0&&x<b.offsetWidth-1);})()");
+        if(dom!="true")throw new InvalidOperationException("Mode capsule did not slide to voice mode");
+        await Task.Delay(670);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("Math.abs(window.qmCapsuleX()-document.querySelector('[data-mode=voice]').getBoundingClientRect().width)<1");
+        if(dom!="true")throw new InvalidOperationException("Mode capsule did not align under voice mode");
+        await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-mode=cap]').click()");
+        await Task.Delay(150);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("(()=>{const b=document.querySelector('[data-mode=cap]'),x=window.qmCapsuleX();return b.getAttribute('aria-pressed')==='true'&&(matchMedia('(prefers-reduced-motion: reduce)').matches||x>0&&x<b.offsetWidth-1);})()");
+        if(dom!="true")throw new InvalidOperationException("Mode capsule did not slide back to auto-limit");
+        await Task.Delay(670);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("Math.abs(window.qmCapsuleX())<1");
+        if(dom!="true")throw new InvalidOperationException("Mode capsule did not align under auto-limit");
+        Console.WriteLine("PASS: one capsule slides and aligns in both directions when switching modes.");
         await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-mode=voice]').click()");
         await Task.Delay(350);
         dom=await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#centerCaption').textContent==='Микрофон'");
