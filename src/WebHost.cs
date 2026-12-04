@@ -126,24 +126,72 @@ namespace QuietMix {
     readonly JavaScriptSerializer json=new JavaScriptSerializer{MaxJsonLength=2097152, RecursionLimit=10};
     readonly Stopwatch shotClock=new Stopwatch();
 
+    Panel boot;
+    Label bootStatus;
+    Panel bootProgress;
+    FlowLayoutPanel bootActions;
+    readonly Stopwatch startupClock=new Stopwatch();
+
+    void ShowWebBoot(bool failed=false){
+      baseLayout.Visible=false;
+      if(boot==null){
+        boot=new Panel{Dock=DockStyle.Fill};
+        var table=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,Margin=Padding.Empty};
+        table.RowStyles.Add(new RowStyle(SizeType.Percent,44));
+        table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        table.RowStyles.Add(new RowStyle(SizeType.Percent,56));
+        var center=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,FlowDirection=FlowDirection.TopDown,WrapContents=false,Margin=Padding.Empty};
+        var label=new Label{Text="QuietMix",TextAlign=ContentAlignment.MiddleCenter,Font=new Font("Segoe UI",27,FontStyle.Bold),Height=57};
+        bootStatus=new Label{TextAlign=ContentAlignment.MiddleCenter,Height=27};
+        bootActions=new FlowLayoutPanel{AutoSize=true,WrapContents=false,Anchor=AnchorStyles.None,Margin=new Padding(0,12,0,0)};
+        var retry=new Button{Text="Повторить",AutoSize=true,MinimumSize=new Size(110,30)};
+        var classic=new Button{Text="Классический вид",AutoSize=true,MinimumSize=new Size(150,30)};
+        retry.Click+=delegate{StartWeb();};
+        classic.Click+=delegate{HideWebBoot();baseLayout.Visible=true;};
+        bootActions.Controls.Add(retry);bootActions.Controls.Add(classic);
+        bootProgress=new Panel{Height=16,Margin=new Padding(0,8,0,0)};
+        bootProgress.Paint+=delegate(object sender,PaintEventArgs e){
+          int x=(bootProgress.ClientSize.Width-114)/2;
+          e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+          using(var track=new Pen(Color.FromArgb(65,boot.ForeColor),3))
+          using(var fill=new Pen(Color.FromArgb(76,136,246),3)){
+            e.Graphics.DrawLine(track,x,7,x+114,7);
+            double t=SystemInformation.IsMenuAnimationEnabled?(1-Math.Cos(startupClock.Elapsed.TotalSeconds*5.2))*.5:.5;
+            int at=x+(int)(t*82);e.Graphics.DrawLine(fill,at,7,at+32,7);
+          }
+        };
+        center.Controls.Add(label);center.Controls.Add(bootStatus);center.Controls.Add(bootProgress);center.Controls.Add(bootActions);
+        center.SizeChanged+=delegate{label.Width=bootStatus.Width=bootProgress.Width=center.ClientSize.Width;};
+        table.Controls.Add(center,0,1);boot.Controls.Add(table);Controls.Add(boot);
+      }
+      boot.BackColor=Theme.Bg;boot.ForeColor=Theme.Ink(Theme.Bg);
+      bootStatus.Text=failed?"Не удалось открыть интерфейс. Проверь Microsoft Edge WebView2 Runtime.":"Открываем микшер…";
+      bootActions.Visible=failed;bootProgress.Visible=!failed;boot.Visible=true;boot.BringToFront();
+    }
+    void HideWebBoot(){
+      if(boot!=null){Controls.Remove(boot);boot.Dispose();boot=null;}
+    }
     internal async void StartWeb(string demo=null){
+      if(closing)return;
+      webClosing=false;lastWeb="";startupClock.Restart();
+      shotPath=demo;
+      if(!String.IsNullOrEmpty(shotPath)){shotClock.Start();Theme.View=Appearance.Preset(0);MockPreview();}
+      ShowWebBoot();
+      var wait=new Timer{Interval=32};webTimer=wait;wait.Tick+=delegate{WebTick();};wait.Start();
+      WebView2 view=null;
       try{
         WebAssets.Prepare();
-        shotPath=demo;
-        if(!String.IsNullOrEmpty(shotPath)){shotClock.Start();Theme.View=Appearance.Preset(0);MockPreview();}
-        web=new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=Theme.Bg,Visible=true};
-        Controls.Add(web);
-        web.SendToBack();
+        view=new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=Theme.Bg,Visible=true};
+        web=view;Controls.Add(view);view.SendToBack();
         string userFolder=shotPath==null?WebAssets.UserData:Path.Combine(Path.GetDirectoryName(shotPath),"EmbeddedTest-"+Guid.NewGuid().ToString("N"));
         var env=await CoreWebView2Environment.CreateAsync(null,userFolder,null);
-        if(webClosing)return;
-        await web.EnsureCoreWebView2Async(env);
-        if(webClosing)return;
+        if(webClosing||web!=view)return;
+        await view.EnsureCoreWebView2Async(env);
+        if(webClosing||web!=view)return;
         ConfigureWeb();
-        web.CoreWebView2.SetVirtualHostNameToFolderMapping("quietmix.local",WebAssets.PageFolder(),CoreWebView2HostResourceAccessKind.Deny);
-        web.CoreWebView2.Navigate(WebAssets.UiUrl);
-        webTimer=new Timer{Interval=100};webTimer.Tick+=delegate{WebTick();};webTimer.Start();
-      }catch(Exception e){WebFallback(e);}
+        view.CoreWebView2.SetVirtualHostNameToFolderMapping("quietmix.local",WebAssets.PageFolder(),CoreWebView2HostResourceAccessKind.Deny);
+        view.CoreWebView2.Navigate(WebAssets.UiUrl);
+      }catch(Exception e){if(!webClosing&&web==view)WebFallback(e);}
     }
     void ConfigureWeb(){
       var core=web.CoreWebView2;
@@ -164,6 +212,7 @@ namespace QuietMix {
       core.ProcessFailed+=delegate{if(!webClosing&&IsHandleCreated)BeginInvoke((MethodInvoker)delegate{WebFallback(new InvalidOperationException("WebView2 process stopped"));});};
       core.NavigationCompleted+=delegate(object sender,CoreWebView2NavigationCompletedEventArgs e){
         if(shotPath!=null)Console.WriteLine("WebView2 navigation successful="+e.IsSuccess+" ("+e.WebErrorStatus+")");
+        if(!e.IsSuccess&&!webClosing)BeginInvoke((MethodInvoker)delegate{if(web!=null&&web.CoreWebView2==core)WebFallback(new InvalidOperationException("WebView2 navigation failed: "+e.WebErrorStatus));});
       };
       core.WebMessageReceived+=WebCommand;
     }
@@ -279,7 +328,8 @@ namespace QuietMix {
       if(data!=lastWeb){lastWeb=data;web.CoreWebView2.PostWebMessageAsJson(data);}
     }
     void WebTick(){
-      if(shotPath!=null&&!browserReady&&shotClock.ElapsedMilliseconds>18000){
+      if(boot!=null&&bootProgress.Visible&&SystemInformation.IsMenuAnimationEnabled)bootProgress.Invalidate();
+      if(boot!=null&&startupClock.ElapsedMilliseconds>18000){
         WebFallback(new TimeoutException("Local WebView2 did not initialize"));return;
       }
       if(Visible&&!webClosing)try{SendWeb();}catch(InvalidOperationException){}
@@ -302,7 +352,12 @@ namespace QuietMix {
       if(raw.Length>2048)return;
       if(cmd=="ready"){
         if(browserReady)return;
-        browserReady=true;baseLayout.Visible=false;web.BringToFront();SendWeb();
+        browserReady=true;SendWeb();return;
+      }
+      if(cmd=="painted"){
+        if(!browserReady||boot==null)return;
+        web.BringToFront();HideWebBoot();startupClock.Stop();if(webTimer!=null)webTimer.Interval=100;
+        web.CoreWebView2.PostWebMessageAsJson("{\"startup\":true}");
         if(shotPath!=null)CaptureWeb();
         return;
       }
@@ -394,6 +449,10 @@ namespace QuietMix {
         Console.WriteLine("PASS: one selected peak source and one excluded source rendered correctly.");
         if(icons!="true")throw new InvalidOperationException("App icon or Windows source icon did not render");
         Console.WriteLine("PASS: new application icon and real Windows source icons decoded.");
+        if(boot!=null||baseLayout.Visible)throw new InvalidOperationException("Startup showed the native interface");
+        var launch=await web.CoreWebView2.ExecuteScriptAsync("(()=>{const a=document.querySelector('#app');return document.documentElement.classList.contains('qm-open')&&!document.documentElement.classList.contains('qm-boot')&&(matchMedia('(prefers-reduced-motion: reduce)').matches||getComputedStyle(a).animationName==='qmOpen'&&getComputedStyle(a).animationDuration==='0.52s');})()");
+        if(launch!="true")throw new InvalidOperationException("Startup animation was not armed after the first snapshot");
+        Console.WriteLine("PASS: Startup reveals the modern interface after its first snapshot, without showing the classic layout.");
         var dom=await web.CoreWebView2.ExecuteScriptAsync("document.querySelectorAll('.card').length===4&&document.querySelector('#center').textContent==='65%'&&!!document.querySelector('#qm-volume-lens feDisplacementMap')&&document.querySelector('#qm-volume-lens feImage').getAttribute('href').startsWith('data:image/png')&&getComputedStyle(document.querySelector('.volumeTile')).backdropFilter.includes('qm-volume-lens')&&getComputedStyle(document.querySelector('#target')).writingMode==='vertical-lr'");
         if(dom!="true")throw new InvalidOperationException("Preview state did not reach WebView2");
         await web.CoreWebView2.ExecuteScriptAsync("(()=>{let e=document.querySelector('.volumeTile'),r=e.getBoundingClientRect();e.dispatchEvent(new PointerEvent('pointermove',{clientX:r.left+r.width*.73,clientY:r.top+r.height*.12}));})()");
@@ -533,7 +592,7 @@ namespace QuietMix {
     }
     void WebFallback(Exception error){
       StopWeb();
-      baseLayout.Visible=true;state.Text="Новый интерфейс не запустился. Открыто классическое окно.";
+      if(shotPath==null){ShowWebBoot(true);return;}
       if(shotPath!=null){Console.Error.WriteLine(error.GetType().Name+": "+error.Message);Environment.ExitCode=12;Close();}
     }
     void StopWeb(){

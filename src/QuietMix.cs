@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -11,8 +11,8 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.1")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.1.1")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.1-fix")]
 
 namespace QuietMix {
   static class Program {
@@ -1336,7 +1336,7 @@ namespace QuietMix {
       Resize+=delegate{if(WindowState==FormWindowState.Minimized)MinimizeToTray();};
       input.SelectedIndexChanged+=delegate{if(ready&&!loadingInputs){preferredMic=input.SelectedItem==null?"":input.SelectedItem.ToString();SaveSoon();}};
       FormClosing+=delegate{
-        closing=true;StopWeb();timer.Stop();RestoreCaps();Disable(null);CloseSessions();SavePreferences();
+        closing=true;StopWeb();HideWebBoot();timer.Stop();RestoreCaps();Disable(null);CloseSessions();SavePreferences();
         if(hotkey){UnregisterHotKey(Handle,registeredId);hotkey=false;}
         tray.Visible=false;tray.Dispose();trayMenu.Dispose();
       };
@@ -1353,6 +1353,7 @@ namespace QuietMix {
       timer.Interval=30;timer.Tick+=delegate{Update();};
       ApplyMode();
       nameplate.Text="QuietMix";
+      if(!preview&&!testMode&&Program.UseWeb)ShowWebBoot();
     }
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int attr,ref int value,int size);
     protected override void OnHandleCreated(EventArgs e){
@@ -1661,6 +1662,7 @@ namespace QuietMix {
     void ApplyLook(Appearance picked){
       var old=CurrentColors();Theme.View=picked;Retint(this,old,CurrentColors());
       nameplate.Text="QuietMix";
+
       nameplate.ForeColor=Theme.Readable(Theme.Text,Theme.Bg);state.ForeColor=Theme.Readable(Theme.Muted,Theme.Bg);
       keyInfo.ForeColor=selectedText.ForeColor=Theme.Readable(Theme.Muted,Theme.Bg);
       themeButton.Text=Theme.View.IsDark?"Светлая тема":"Чёрная тема";
