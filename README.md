@@ -1,5 +1,7 @@
 # QuietMix
 
+**Новое в 1.0.1:** темы переключаются в один клик, у обеих новый мягкий фон. [Список изменений](https://github.com/Emoculture/QuietMix/releases/tag/v1.0.1).
+
 **Автоматический микшер громкости для Windows.**  
 Ограничивает громкость приложений или приглушает выбранные источники, пока ты говоришь. Общую громкость Windows не меняет.
 
@@ -44,6 +46,8 @@
 ---
 
 ## English
+
+**New in 1.0.1:** one-click light/black switching and a softer glass backdrop in both themes. [Release notes](https://github.com/Emoculture/QuietMix/releases/tag/v1.0.1).
 
 **Automatic per-app volume control for Windows.** Set volume caps or duck selected apps when you speak. The Windows master volume stays untouched.
 

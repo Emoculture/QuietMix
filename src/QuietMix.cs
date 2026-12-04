@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -9,6 +9,10 @@ using System.IO;
 using System.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+
+[assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.1")]
 
 namespace QuietMix {
   static class Program {
@@ -529,11 +533,18 @@ namespace QuietMix {
     public readonly List<string> Order=new List<string>();
     public static readonly string[] Names={"Gravity","Pulse","Eclipse","Своя тема"};
     public static string DefaultPath {get{return Path.Combine(Path.GetDirectoryName(MixPrefs.DefaultPath),"appearance-v1.txt");}}
-    public static string CustomPath {get{return Path.Combine(Path.GetDirectoryName(DefaultPath),"appearance-custom.txt");}}
     public static Appearance Preset(int n){
       var a=new Appearance{Kind=n,Ring=n};
       if(n==1){a.Canvas=Color.FromArgb(12,21,17);a.Card=Color.FromArgb(23,39,30);a.Accent=Color.FromArgb(171,239,124);}
-      if(n==2){a.Canvas=Color.FromArgb(10,16,31);a.Card=Color.FromArgb(19,31,53);a.Accent=Color.FromArgb(137,196,255);}
+      if(n==2){a.Canvas=Color.Black;a.Card=Color.FromArgb(22,22,22);a.Accent=Color.FromArgb(137,196,255);}
+      return a;
+    }
+    public bool IsDark { get {return Theme.Lum(Card)<.22;} }
+    public Appearance WithPalette(bool dark){
+      var a=Copy();
+      var palette=Preset(dark?2:0);
+      if(!dark&&!IsDark)return a;
+      a.Kind=palette.Kind;a.Canvas=palette.Canvas;a.Card=palette.Card;a.Accent=palette.Accent;
       return a;
     }
     public Appearance Copy(){
@@ -1211,7 +1222,7 @@ namespace QuietMix {
 
     public Mixer(bool preview=false,bool testing=false) {
       testMode=preview||testing;routePrefs=prefs;
-      if(!testMode)try{Theme.View=Appearance.Load(Appearance.DefaultPath);}catch(IOException){}catch(UnauthorizedAccessException){}
+      if(!testMode)try{var saved=Appearance.Load(Appearance.DefaultPath);Theme.View=saved.IsDark?saved.WithPalette(true):saved;}catch(IOException){}catch(UnauthorizedAccessException){}
       Text="QuietMix · Voice Orbit";StartPosition=FormStartPosition.CenterScreen;
       MinimumSize=new Size(850,640);ClientSize=new Size(1070,674);
       AutoScaleMode=AutoScaleMode.Font;Font=Theme.Font(10);BackColor=Theme.Bg;ForeColor=Theme.Text;
@@ -1236,8 +1247,8 @@ namespace QuietMix {
       profiles.Items.AddRange(new[]{"Мой","Игра","Звонок","Музыка"});profiles.SelectedIndex=0;
       profiles.SelectedIndexChanged+=delegate{if(!switching&&profiles.SelectedIndex>=0)SelectProfile(profiles.SelectedIndex);};
 
-      StyleButton(themeButton,false);themeButton.Text="Оформление";themeButton.Margin=new Padding(0,8,6,9);
-      themeButton.Click+=delegate{EditAppearance();};head.Controls.Add(themeButton,3,1);
+      StyleButton(themeButton,false);themeButton.Text=Theme.View.IsDark?"Светлая тема":"Чёрная тема";themeButton.Margin=new Padding(0,8,6,9);
+      themeButton.Click+=delegate{ToggleAppearance(!testMode);};head.Controls.Add(themeButton,3,1);
       StyleButton(settings,false);settings.Text="Настройки";settings.Margin=new Padding(0,8,0,9);
       settings.Click+=delegate{SetAdvanced(!advanced);};head.Controls.Add(settings,4,1);
       root.Controls.Add(head,0,0);
@@ -1652,97 +1663,18 @@ namespace QuietMix {
       nameplate.Text="QuietMix";
       nameplate.ForeColor=Theme.Readable(Theme.Text,Theme.Bg);state.ForeColor=Theme.Readable(Theme.Muted,Theme.Bg);
       keyInfo.ForeColor=selectedText.ForeColor=Theme.Readable(Theme.Muted,Theme.Bg);
-      themeButton.Text="Оформление";
+      themeButton.Text=Theme.View.IsDark?"Светлая тема":"Чёрная тема";
       StyleButton(toggle,true);toggle.Margin=new Padding(4,0,0,0);
       if(IsHandleCreated)SetWindowLight();
       outputs.ApplyOrder();outputs.RefreshLook();Labels();Invalidate(true);
     }
-    void EditAppearance(){
-      var draft=Theme.View.Copy();
-      Appearance customDraft=draft.Kind==3?draft.Copy():null;
-      if(customDraft==null&&!testMode)try{if(File.Exists(Appearance.CustomPath))customDraft=Appearance.Load(Appearance.CustomPath);}catch(IOException){}catch(UnauthorizedAccessException){}
-      using(var dlg=new Form{Text="QuietMix · Оформление",StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,ClientSize=new Size(650,495),BackColor=Theme.Panel,ForeColor=Theme.Text,Font=Theme.Font(10),ShowInTaskbar=false,MaximizeBox=false,MinimizeBox=false}){
-        var box=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=11,Padding=new Padding(19,13,19,12)};
-        box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,51));box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,49));
-        foreach(int h in new[]{37,36,35,34,36,36,35,35,41,38,43})box.RowStyles.Add(new RowStyle(SizeType.Absolute,h));
-        dlg.Controls.Add(box);
-        var title=Lab("Оформление",18,Theme.Text,true);box.Controls.Add(title,0,0);box.SetColumnSpan(title,2);
-        var model=SettingChoice(box,1,"Встроенная тема",Appearance.Names);model.SelectedIndex=draft.Kind;
-        box.Controls.Add(Lab("Пресет оформления",10,Theme.Text),0,1);
-        var ring=SettingChoice(box,2,"Форма кольца",new object[]{"Орбиты","Аудиорадар","Дуги"});ring.SelectedIndex=draft.Ring;
-        box.Controls.Add(Lab("Форма кольца",10,Theme.Text),0,2);
-        var checks=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,Margin=new Padding(0)};
-        var glass=new GlassSwitch{Text="Жидкое стекло",Checked=draft.Glass,AutoSize=true,ForeColor=Theme.Text};
-        var glow=new GlassSwitch{Text="Свечение",Checked=draft.Glow,AutoSize=true,ForeColor=Theme.Text};
-        var dots=new GlassSwitch{Text="Сетка",Checked=draft.Grid,AutoSize=true,ForeColor=Theme.Text};
-        var pet=new GlassSwitch{Text="Кот-питомец",Checked=draft.Pet,AutoSize=true,ForeColor=Theme.Text};
-        checks.Controls.AddRange(new Control[]{glass,glow,dots,pet});
-        box.Controls.Add(checks,0,3);box.SetColumnSpan(checks,2);
-        var samples=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3,RowCount=1,Margin=new Padding(0)};
-        var swatches=new List<Button>();
-        foreach(string label in new[]{"Фон","Карточки","Акцент"}){
-          samples.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,33.33f));
-          var b=new Button{Text=label};StyleButton(b,false);b.Margin=new Padding(0,0,6,4);samples.Controls.Add(b);swatches.Add(b);
-        }
-        box.Controls.Add(samples,0,4);box.SetColumnSpan(samples,2);
-        box.Controls.Add(Lab("Порядок карточек на орбите",10,Theme.Text,true),0,5);
-        var order=new ListBox{Dock=DockStyle.Fill,BackColor=Theme.Field,ForeColor=Theme.Text,IntegralHeight=false,AccessibleName="Порядок приложений"};
-        foreach(var k in draft.Order.Concat(outputs.Known).Distinct(StringComparer.OrdinalIgnoreCase))order.Items.Add(k);
-        box.Controls.Add(order,0,6);box.SetRowSpan(order,4);
-        var orderInfo=Lab("Каналы идут слева направо, по две карточки в ряд.",9,Theme.Muted);
-        box.Controls.Add(orderInfo,1,6);
-        var up=new Button{Text="↑  Выше"};var down=new Button{Text="↓  Ниже"};
-        StyleButton(up,false);StyleButton(down,false);box.Controls.Add(up,1,7);box.Controls.Add(down,1,8);
-        var reset=new Button{Text="Сбросить порядок"};StyleButton(reset,false);box.Controls.Add(reset,1,9);
-        bool changing=false;
-        Action paint=delegate{
-          var palette=new[]{draft.Canvas,draft.Card,draft.Accent};
-          for(int k=0;k<palette.Length;k++){var b=swatches[k];b.BackColor=palette[k];b.ForeColor=Theme.Ink(palette[k]);b.FlatAppearance.MouseOverBackColor=palette[k];}
-        };
-        Action custom=delegate{if(changing)return;draft.Kind=3;changing=true;model.SelectedIndex=3;changing=false;paint();};
-        model.SelectedIndexChanged+=delegate{
-          if(changing||model.SelectedIndex<0)return;
-          if(draft.Kind==3)customDraft=draft.Copy();
-          var a=model.SelectedIndex==3?(customDraft==null?draft.Copy():customDraft.Copy()):Appearance.Preset(model.SelectedIndex);
-          if(model.SelectedIndex==3)a.Kind=3;
-          a.Order.Clear();a.Order.AddRange(draft.Order);draft=a;
-          changing=true;ring.SelectedIndex=draft.Ring;glass.Checked=draft.Glass;glow.Checked=draft.Glow;dots.Checked=draft.Grid;pet.Checked=draft.Pet;changing=false;paint();
-        };
-        ring.SelectedIndexChanged+=delegate{if(!changing){draft.Ring=ring.SelectedIndex;custom();}};
-        glass.CheckedChanged+=delegate{if(!changing){draft.Glass=glass.Checked;custom();}};
-        glow.CheckedChanged+=delegate{if(!changing){draft.Glow=glow.Checked;custom();}};
-        dots.CheckedChanged+=delegate{if(!changing){draft.Grid=dots.Checked;custom();}};
-        pet.CheckedChanged+=delegate{if(!changing){draft.Pet=pet.Checked;custom();}};
-        for(int i=0;i<swatches.Count;i++){
-          int k=i;swatches[k].Click+=delegate{
-            using(var color=new ColorDialog{FullOpen=true,Color=k==0?draft.Canvas:k==1?draft.Card:draft.Accent}){
-              if(color.ShowDialog(dlg)!=DialogResult.OK)return;
-              if(k==0)draft.Canvas=color.Color;else if(k==1)draft.Card=color.Color;else draft.Accent=color.Color;
-              custom();
-            }
-          };
-        }
-        Action<int> move=delegate(int step){
-          int n=order.SelectedIndex;if(n<0||n+step<0||n+step>=order.Items.Count)return;
-          object k=order.Items[n];order.Items.RemoveAt(n);order.Items.Insert(n+step,k);order.SelectedIndex=n+step;
-        };
-        up.Click+=delegate{move(-1);};down.Click+=delegate{move(1);};
-        reset.Click+=delegate{order.Items.Clear();order.Items.AddRange(outputs.Known.Cast<object>().ToArray());};
-        var cancel=new Button{Text="Отмена",DialogResult=DialogResult.Cancel};
-        var accept=new Button{Text="Применить"};
-        StyleButton(cancel,false);StyleButton(accept,true);box.Controls.Add(cancel,0,10);box.Controls.Add(accept,1,10);
-        dlg.AcceptButton=accept;dlg.CancelButton=cancel;
-        accept.Click+=delegate{
-          if(draft.Kind==3){draft.Ring=ring.SelectedIndex;draft.Glass=glass.Checked;draft.Glow=glow.Checked;draft.Grid=dots.Checked;draft.Pet=pet.Checked;}
-          draft.Order.Clear();draft.Order.AddRange(order.Items.Cast<string>());
-          ApplyLook(draft);
-          if(!testMode)try{if(draft.Kind==3)draft.Save(Appearance.CustomPath);draft.Save(Appearance.DefaultPath);}catch(IOException){state.Text="Оформление применено, но не сохранилось.";}catch(UnauthorizedAccessException){state.Text="Оформление применено, но не сохранилось.";}
-          dlg.DialogResult=DialogResult.OK;
-        };
-        paint();dlg.ShowDialog(this);
-      }
+    void ToggleAppearance(bool save){
+      var picked=Theme.View.WithPalette(!Theme.View.IsDark);
+      try{if(save)picked.Save(Appearance.DefaultPath);}
+      catch(IOException){state.Text="Не удалось сохранить тему.";return;}
+      catch(UnauthorizedAccessException){state.Text="Нет доступа к настройкам.";return;}
+      ApplyLook(picked);
     }
-
 
     void RestorePreferences(){
       try { prefs=MixPrefs.Load(MixPrefs.DefaultPath); }
@@ -2110,7 +2042,11 @@ namespace QuietMix {
         looks.Save(style);looks.Glow=false;looks.Save(style);var stored=Appearance.Load(style);
         Require(stored.Accent.ToArgb()==Color.Cyan.ToArgb()&&stored.Canvas.ToArgb()==Color.Navy.ToArgb()&&stored.Kind==3&&stored.Ring==2&&stored.Glass&&!stored.Pet&&!stored.Grid&&!stored.Glow&&stored.Order.SequenceEqual(looks.Order),"appearance roundtrip failed");
       }finally{if(File.Exists(style))File.Delete(style);}
-      Console.WriteLine("PASS: default Gravity glass/pet; custom colors, geometry and order save / reload.");
+      var darkLook=Appearance.Preset(0);darkLook.Ring=1;darkLook.Pet=false;darkLook.Order.Add("discord");
+      var switched=darkLook.WithPalette(true);
+      Require(switched.IsDark && switched.Canvas.ToArgb()==Color.Black.ToArgb() && switched.Kind==2 && switched.Ring==1 && !switched.Pet && switched.Glass && switched.Order.SequenceEqual(darkLook.Order) && !darkLook.IsDark && !switched.WithPalette(false).IsDark,"theme switch changed existing layout or effects");
+      Require(looks.WithPalette(looks.IsDark).Accent.ToArgb()==looks.Accent.ToArgb(),"current palette was reset");
+      Console.WriteLine("PASS: light/dark palette switch keeps ring, effects and source order; legacy preferences still load.");
       var cal=new Calibration();int measured;
       for(int ms=0;ms<5300;ms+=30)cal.Add(ms,ms<2000?-55:-26);
       Require(cal.TryThreshold(out measured) && measured>=-42 && measured<=-39,"calibration did not separate speech from noise");

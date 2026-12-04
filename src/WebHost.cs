@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -291,54 +291,6 @@ namespace QuietMix {
       object v;if(!a.TryGetValue(k,out v)||!(v is int))return -1;int n=(int)v;return n>=min&&n<=max?n:-1;
     }
 
-    string[] appearanceKeys;
-    object AppearanceValues(Appearance a){
-      return new {kind=a.Kind,ring=a.Ring,glass=a.Glass,glow=a.Glow,grid=a.Grid,pet=a.Pet,bg=ColorHex(a.Canvas),panel=ColorHex(a.Card),accent=ColorHex(a.Accent)};
-    }
-    void SendAppearance(object msg){
-      web.CoreWebView2.PostWebMessageAsJson(json.Serialize(msg));
-    }
-    void BeginWebAppearance(){
-      if(appearanceKeys!=null)return;
-      var current=Theme.View;
-      var known=(shotPath==null?outputs.Known:new[]{"chrome","edge","notepad","explorer"}).Take(100).ToArray();
-      var order=current.Order.Where(k=>!String.IsNullOrEmpty(k)&&k.Length<=255).Concat(known).Distinct(StringComparer.OrdinalIgnoreCase).Take(100).ToArray();
-      appearanceKeys=order;
-      Appearance saved=current.Kind==3?current.Copy():null;
-      if(saved==null&&shotPath==null&&!testMode)try{if(File.Exists(Appearance.CustomPath))saved=Appearance.Load(Appearance.CustomPath);}catch(IOException){}catch(UnauthorizedAccessException){}
-      SendAppearance(new { appearance=new { current=AppearanceValues(current),custom=saved==null?null:AppearanceValues(saved),presets=Enumerable.Range(0,3).Select(i=>AppearanceValues(Appearance.Preset(i))).ToArray(),
-        order=order,defaultOrder=known,known=order.Select(k=>new{key=k,label=RouteCard.Display(k)[0]}).ToArray() } });
-    }
-    static bool AppearanceColor(Dictionary<string,object> a,string key,out Color c){
-      c=Color.Empty;var v=Str(a,key);int hex;
-      if(v==null||v.Length!=7||v[0]!='#'||!Int32.TryParse(v.Substring(1),System.Globalization.NumberStyles.AllowHexSpecifier,System.Globalization.CultureInfo.InvariantCulture,out hex))return false;
-      c=Color.FromArgb(255,(hex>>16)&255,(hex>>8)&255,hex&255);return true;
-    }
-    void SaveWebAppearance(Dictionary<string,object> msg){
-      if(appearanceKeys==null)return;
-      object data;var draft=msg.TryGetValue("draft",out data)?data as Dictionary<string,object>:null;
-      int kind=draft==null?-1:Number(draft,"kind",0,3),ring=draft==null?-1:Number(draft,"ring",0,2);
-      Color canvas,panel,accent;
-      if(kind<0||ring<0||!AppearanceColor(draft,"bg",out canvas)||!AppearanceColor(draft,"panel",out panel)||!AppearanceColor(draft,"accent",out accent)){
-        SendAppearance(new {appearanceError="Не удалось проверить эту тему."});return;
-      }
-      var appearance=kind<3?Appearance.Preset(kind):new Appearance{Kind=3,Ring=ring,Canvas=canvas,Card=panel,Accent=accent};
-      if(kind==3){
-        var flags=new[]{"glass","glow","grid","pet"};var vals=new bool[4];
-        for(int i=0;i<4;i++){object val;if(!draft.TryGetValue(flags[i],out val)||!(val is bool)){SendAppearance(new {appearanceError="Не удалось проверить эффекты."});return;}vals[i]=(bool)val;}
-        appearance.Glass=vals[0];appearance.Glow=vals[1];appearance.Grid=vals[2];appearance.Pet=vals[3];
-      }
-      object names;var list=draft.TryGetValue("order",out names)&&!(names is string)?names as System.Collections.IEnumerable:null;
-      if(list==null){SendAppearance(new {appearanceError="Не удалось проверить порядок."});return;}
-      var allowed=new HashSet<string>(appearanceKeys,StringComparer.OrdinalIgnoreCase);
-      foreach(var entry in list){
-        var key=entry as string;if(key==null||key.Length>255||!allowed.Remove(key)){SendAppearance(new {appearanceError="Не удалось проверить порядок."});return;}
-        appearance.Order.Add(key);
-      }
-      if(shotPath==null&&!testMode)try{if(kind==3)appearance.Save(Appearance.CustomPath);appearance.Save(Appearance.DefaultPath);}catch(IOException){SendAppearance(new {appearanceError="Не удалось сохранить тему."});return;}catch(UnauthorizedAccessException){SendAppearance(new {appearanceError="Нет доступа к настройкам."});return;}
-      ApplyLook(appearance);
-      appearanceKeys=null;SendAppearance(new {appearanceSaved=true});SendWeb();
-    }
     void WebCommand(object sender,CoreWebView2WebMessageReceivedEventArgs e){
       if(webClosing||!String.Equals(e.Source,WebAssets.UiUrl,StringComparison.OrdinalIgnoreCase))return;
       var raw=e.WebMessageAsJson;
@@ -347,7 +299,7 @@ namespace QuietMix {
       try{msg=json.Deserialize<Dictionary<string,object>>(raw);}catch(ArgumentException){return;}catch(InvalidOperationException){return;}
       if(msg==null)return;
       string cmd=Str(msg,"cmd");
-      if(raw.Length>2048&&cmd!="themeSave")return;
+      if(raw.Length>2048)return;
       if(cmd=="ready"){
         if(browserReady)return;
         browserReady=true;baseLayout.Visible=false;web.BringToFront();SendWeb();
@@ -361,9 +313,7 @@ namespace QuietMix {
           SendWeb();return;
         }
         if(shotPath!=null&&cmd=="testTour"){demoTourSeen=false;SendWeb();return;}
-        if(cmd=="theme"){BeginWebAppearance();return;}
-        if(cmd=="themeCancel"){appearanceKeys=null;return;}
-        if(cmd=="themeSave"){SaveWebAppearance(msg);return;}
+        if(cmd=="theme"){ToggleAppearance(shotPath==null&&!testMode);SendWeb();return;}
       }
       if(shotPath!=null&&cmd=="micCheckStart"){if(webTest=="voice")previewCheck=0;SendWeb();return;}
       if(shotPath!=null&&cmd=="micCheckStop"){previewCheck=-1;SendWeb();return;}
@@ -481,16 +431,16 @@ namespace QuietMix {
         if(previewCheck!=-1||checkCapture!=null||mic!=null||levels.Count!=0)throw new InvalidOperationException("Closing test did not stop or touched live state");
         Console.WriteLine("PASS: microphone check listens in the mock, shows attenuation and recovery, finishes and closes without touching audio output.");
         using(var picture=File.Create(Path.Combine(Path.GetDirectoryName(shotPath),"QuietMix-Voice-Redesign.png")))await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,picture);
-        await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-cmd=theme]').click()");
-        await Task.Delay(420);
-        dom=await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#looksDialog').open&&document.querySelectorAll('#lookPresets button').length===4&&document.querySelectorAll('#lookOrder option').length===4");
-        if(dom!="true")throw new InvalidOperationException("Web appearance designer did not render");
-        using(var picture=File.Create(Path.Combine(Path.GetDirectoryName(shotPath),"QuietMix-Appearance-Redesign.png")))await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,picture);
-        await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#lookPresets button:nth-child(2)').click();document.querySelector('#lookDown').click();document.querySelector('#lookApply').click()");
-        await Task.Delay(390);
-        dom=await web.CoreWebView2.ExecuteScriptAsync("!document.querySelector('#looksDialog').open&&document.querySelector('#app').classList.contains('dark')");
-        if(dom!="true"||Theme.View.Kind!=1||Theme.View.Order.Count!=4||Theme.View.Order[1]!="chrome")throw new InvalidOperationException("Theme and order apply did not return to native host");
-        Console.WriteLine("PASS: WebView rendered voice and appearance panels, applied a theme and reordered sources through the bridge.");
+        await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#themeToggle').click()");
+        await Task.Delay(660);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#app').classList.contains('dark')&&getComputedStyle(document.body).backgroundColor==='rgb(0, 0, 0)'&&getComputedStyle(document.querySelector('#brandName')).color==='rgb(255, 255, 255)'&&!document.querySelector('dialog[open]')&&getComputedStyle(document.querySelector('.themeSun')).display!=='none'&&getComputedStyle(document.querySelector('.themeMoon')).display==='none'");
+        if(dom!="true"||Theme.View.Kind!=2||Theme.View.Ring!=0||!Theme.View.Pet||!Theme.View.Glass)throw new InvalidOperationException("One-click black theme failed");
+        using(var picture=File.Create(Path.Combine(Path.GetDirectoryName(shotPath),"QuietMix-Black-Voice.png")))await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,picture);
+        await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#themeToggle').click()");
+        await Task.Delay(660);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("!document.querySelector('#app').classList.contains('dark')&&!document.querySelector('dialog[open]')&&getComputedStyle(document.querySelector('.themeMoon')).display!=='none'");
+        if(dom!="true"||Theme.View.Kind!=0||Theme.View.Ring!=0)throw new InvalidOperationException("One-click light theme failed");
+        Console.WriteLine("PASS: one click toggles each theme, without a dialog; icon and palette stay in sync.");
         webTest="cap";ApplyLook(Appearance.Preset(0));SendWeb();
         await Task.Delay(260);
         string dir=Path.GetDirectoryName(shotPath);
