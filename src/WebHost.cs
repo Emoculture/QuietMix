@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -432,15 +432,18 @@ namespace QuietMix {
         Console.WriteLine("PASS: microphone check listens in the mock, shows attenuation and recovery, finishes and closes without touching audio output.");
         using(var picture=File.Create(Path.Combine(Path.GetDirectoryName(shotPath),"QuietMix-Voice-Redesign.png")))await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,picture);
         await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#themeToggle').click()");
-        await Task.Delay(660);
+        await Task.Delay(260);
+        dom=await web.CoreWebView2.ExecuteScriptAsync("(()=>{if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return true;const b=document.querySelector('#themeToggle').getBoundingClientRect(),s=document.documentElement.style;return Math.abs(parseFloat(s.getPropertyValue('--theme-x'))-(b.left+b.width/2))<1&&Math.abs(parseFloat(s.getPropertyValue('--theme-y'))-(b.top+b.height/2))<1&&parseFloat(s.getPropertyValue('--theme-radius'))>0&&[...document.styleSheets].flatMap(x=>[...x.cssRules]).some(x=>x.style&&x.style.animationName==='qmThemeReveal'&&['0.9s','900ms'].includes(x.style.animationDuration));})()");
+        if(dom!="true")throw new InvalidOperationException("Theme reveal is not anchored to the button or lacks the slower animation");
+        await Task.Delay(1100);
         dom=await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#app').classList.contains('dark')&&getComputedStyle(document.body).backgroundColor==='rgb(0, 0, 0)'&&getComputedStyle(document.querySelector('#brandName')).color==='rgb(255, 255, 255)'&&!document.querySelector('dialog[open]')&&getComputedStyle(document.querySelector('.themeSun')).display!=='none'&&getComputedStyle(document.querySelector('.themeMoon')).display==='none'");
         if(dom!="true"||Theme.View.Kind!=2||Theme.View.Ring!=0||!Theme.View.Pet||!Theme.View.Glass)throw new InvalidOperationException("One-click black theme failed");
         using(var picture=File.Create(Path.Combine(Path.GetDirectoryName(shotPath),"QuietMix-Black-Voice.png")))await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,picture);
         await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#themeToggle').click()");
-        await Task.Delay(660);
+        await Task.Delay(1100);
         dom=await web.CoreWebView2.ExecuteScriptAsync("!document.querySelector('#app').classList.contains('dark')&&!document.querySelector('dialog[open]')&&getComputedStyle(document.querySelector('.themeMoon')).display!=='none'");
         if(dom!="true"||Theme.View.Kind!=0||Theme.View.Ring!=0)throw new InvalidOperationException("One-click light theme failed");
-        Console.WriteLine("PASS: one click toggles each theme, without a dialog; icon and palette stay in sync.");
+        Console.WriteLine("PASS: one click toggles each theme, with a 900 ms reveal from the button, without a dialog.");
         webTest="cap";ApplyLook(Appearance.Preset(0));SendWeb();
         await Task.Delay(260);
         string dir=Path.GetDirectoryName(shotPath);

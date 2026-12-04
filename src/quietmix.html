@@ -464,7 +464,13 @@ body{height:100dvh}.app{height:100dvh;min-height:520px}
 .top .tools>.themeToggle{display:grid;place-items:center;width:39px;height:39px;padding:0;color:var(--ink)}
 .themeToggle svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .themeToggle .themeSun,.dark .themeToggle .themeMoon{display:none}.dark .themeToggle .themeSun{display:block}
-::view-transition-old(root),::view-transition-new(root){animation-duration:420ms;animation-timing-function:cubic-bezier(.22,.7,.25,1)}
+::view-transition-group(root){animation-duration:900ms}
+::view-transition-old(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:qmThemeReveal 900ms cubic-bezier(.23,.72,.24,1) both;mix-blend-mode:normal}
+@keyframes qmThemeReveal{
+ from{clip-path:circle(0 at var(--theme-x) var(--theme-y))}
+ to{clip-path:circle(var(--theme-radius) at var(--theme-x) var(--theme-y))}
+}
 </style><style id="quietmix-voice-chrome">
 .app .voiceDeckGlass,.app .voiceFootGlass{
  --voiceRim:color-mix(in srgb,var(--panel) 86%,var(--accent));
@@ -1136,6 +1142,10 @@ pet.addEventListener("click",()=>{
  function receiveSnapshot(p){
    if(themeTransitionPending){pendingThemeSnapshot=p;return;}
    if(state?.colors&&!!state.dark!==!!p.dark&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+     const b=$("themeToggle").getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+     const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+2;
+     const root=document.documentElement.style;
+     root.setProperty("--theme-x",x+"px");root.setProperty("--theme-y",y+"px");root.setProperty("--theme-radius",radius+"px");
      pendingThemeSnapshot=p;themeTransitionPending=true;
      const transition=document.startViewTransition(()=>{
        const next=pendingThemeSnapshot;pendingThemeSnapshot=null;themeTransitionPending=false;render(next);syncTour(next);
