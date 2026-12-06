@@ -75,7 +75,7 @@ namespace QuietMix {
   sealed class MixPrefs {
     public int Amount=75, Threshold=-38, Profile=0, HotMods=3, HotKey=(int)Keys.F9;
     public bool Smooth, Filter=true, LimitMode=true;
-    public bool PeakGuardEnabled, TourSeen;
+    public bool PeakGuardEnabled, TourSeen, English;
     public readonly HashSet<string> PeakApps=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     public bool GuardsPeaks(string app){return PeakGuardEnabled&&PeakApps.Contains(app)&&!Excluded.Contains(app);}
     public int GlobalCap=65;
@@ -109,6 +109,7 @@ namespace QuietMix {
           if(p.Length==2&&p[0]=="filter")x.Filter=p[1]!="0";
           if(p.Length==2&&p[0]=="limitmode")x.LimitMode=p[1]!="0";
           if(p.Length==2&&p[0]=="tourseen")x.TourSeen=p[1]=="1";
+          if(p.Length==2&&p[0]=="language")x.English=p[1]=="en";
           if(p.Length==2&&p[0]=="peakguard")x.PeakGuardEnabled=p[1]=="1";
           if(p.Length==2&&p[0]=="peakapp"){var k=Decode(p[1]);if(k.Length>0&&k.Length<=255&&x.PeakApps.Count<64)x.PeakApps.Add(k);}
           if(p.Length==2&&p[0]=="globalcap"&&int.TryParse(p[1],out v))x.GlobalCap=Math.Max(0,Math.Min(100,v));
@@ -128,6 +129,7 @@ namespace QuietMix {
       string temp=path+"."+Guid.NewGuid().ToString("N")+".new";
       var lines=new List<string>{"amount|"+Amount,"threshold|"+Threshold,"mic|"+Encode(Device),"profile|"+Profile,"hotmods|"+HotMods,"hotkey|"+HotKey,"smooth|"+(Smooth?1:0),"filter|"+(Filter?1:0)};
       lines.Add("tourseen|"+(TourSeen?1:0));
+      lines.Add("language|"+(English?"en":"ru"));
       lines.Add("peakguard|"+(PeakGuardEnabled?1:0));
       lines.AddRange(PeakApps.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase).Select(x=>"peakapp|"+Encode(x)));
       lines.Add("limitmode|"+(LimitMode?1:0));lines.Add("globalcap|"+GlobalCap);
@@ -1319,7 +1321,7 @@ namespace QuietMix {
       trayButton.Click+=delegate{MinimizeToTray();};
       Icon=WebAssets.AppIcon();tray.Icon=Icon;tray.Text="QuietMix";
       trayPause=new ToolStripMenuItem("Пауза / Продолжить",null,delegate{PauseOrResume();});
-      trayMenu.Items.Add(new ToolStripMenuItem("Открыть QuietMix",null,delegate{ShowFromTray();}));
+      var trayOpen=new ToolStripMenuItem("Открыть QuietMix",null,delegate{ShowFromTray();});trayMenu.Items.Add(trayOpen);
       trayMenu.Items.Add(trayPause);
       for(int i=0;i<trayPresetItems.Length;i++){
         int index=i;
@@ -1329,9 +1331,16 @@ namespace QuietMix {
         trayPresets.DropDownItems.Add(item);
       }
       trayMenu.Items.Add(trayPresets);
-      trayMenu.Items.Add(new ToolStripMenuItem("Остановить микшер",null,delegate{if(capMode)StopLimit(false);else Disable("Микшер остановлен.");}));
-      trayMenu.Items.Add(new ToolStripMenuItem("Выход",null,delegate{Close();}));
-      trayMenu.Opening+=delegate{RefreshTrayPresets();trayPause.Enabled=(capMode?capRunning||capPaused:(mic!=null||paused)&&calibration==null);trayPause.Text=(capMode?capPaused:paused)?"Продолжить":"Пауза";};
+      var trayStop=new ToolStripMenuItem("Остановить микшер",null,delegate{if(capMode)StopLimit(false);else Disable("Микшер остановлен.");});trayMenu.Items.Add(trayStop);
+      var trayExit=new ToolStripMenuItem("Выход",null,delegate{Close();});trayMenu.Items.Add(trayExit);
+      trayMenu.Opening+=delegate{
+        RefreshTrayPresets();
+        trayOpen.Text=Ui("Открыть QuietMix","Open QuietMix");
+        trayStop.Text=Ui("Остановить микшер","Stop mixer");
+        trayExit.Text=Ui("Выход","Exit");
+        trayPause.Enabled=(capMode?capRunning||capPaused:(mic!=null||paused)&&calibration==null);
+        trayPause.Text=(capMode?capPaused:paused)?Ui("Продолжить","Resume"):Ui("Пауза","Pause");
+      };
       tray.ContextMenuStrip=trayMenu;tray.DoubleClick+=delegate{ShowFromTray();};
       Resize+=delegate{if(WindowState==FormWindowState.Minimized)MinimizeToTray();};
       input.SelectedIndexChanged+=delegate{if(ready&&!loadingInputs){preferredMic=input.SelectedItem==null?"":input.SelectedItem.ToString();SaveSoon();}};
@@ -1409,11 +1418,11 @@ namespace QuietMix {
       base.WndProc(ref m);
     }
     void RefreshTrayPresets(){
-      trayPresets.Text=capMode?"Лимит громкости":"Голосовой профиль";
+      trayPresets.Text=capMode?Ui("Лимит громкости","Volume cap"):Ui("Голосовой профиль","Voice profile");
       trayPresets.Enabled=!closing&&calibration==null;
       for(int i=0;i<trayPresetItems.Length;i++){
         var item=trayPresetItems[i];int preset=CapPresets[i];
-        item.Text=capMode?(preset==100?"Без лимита":preset+"%"):profiles.Items[i].ToString();
+        item.Text=capMode?(preset==100?Ui("Без лимита","Unlimited"):preset+"%"):prefs.English?new[]{"Custom","Gaming","Call","Music"}[i]:profiles.Items[i].ToString();
         item.Checked=capMode?cap.Value==preset:activeProfile==i;
       }
     }
@@ -1598,12 +1607,12 @@ namespace QuietMix {
         foreach(int h in new[]{40,36,49})box.RowStyles.Add(new RowStyle(SizeType.Absolute,h));
         dlg.Controls.Add(box);
         var label=Lab(title,15,Theme.Text,true);box.Controls.Add(label,0,0);box.SetColumnSpan(label,2);
-        var custom=new GlassSwitch{Text="Свой максимум",ForeColor=Theme.Text,Dock=DockStyle.Fill,Checked=prefs.Caps.ContainsKey(key)};
-        var value=new NumericUpDown{Minimum=0,Maximum=100,Value=CapFor(key),Dock=DockStyle.Fill,Enabled=custom.Checked,AccessibleName="Максимум громкости в процентах",Margin=new Padding(8,5,0,5)};
+        var custom=new GlassSwitch{Text=Ui("Свой максимум","Custom volume cap"),ForeColor=Theme.Text,Dock=DockStyle.Fill,Checked=prefs.Caps.ContainsKey(key)};
+        var value=new NumericUpDown{Minimum=0,Maximum=100,Value=CapFor(key),Dock=DockStyle.Fill,Enabled=custom.Checked,AccessibleName=Ui("Максимум громкости в процентах","Maximum volume percentage"),Margin=new Padding(8,5,0,5)};
         custom.CheckedChanged+=delegate{value.Enabled=custom.Checked;};
         box.Controls.Add(custom,0,1);box.Controls.Add(value,1,1);
-        var cancel=new GlassButton{Text="Отмена",DialogResult=DialogResult.Cancel};
-        var accept=new GlassButton{Text="Готово",DialogResult=DialogResult.OK};
+        var cancel=new GlassButton{Text=Ui("Отмена","Cancel"),DialogResult=DialogResult.Cancel};
+        var accept=new GlassButton{Text=Ui("Готово","Done"),DialogResult=DialogResult.OK};
         StyleButton(cancel,false);StyleButton(accept,true);
         box.Controls.Add(cancel,0,2);box.Controls.Add(accept,1,2);dlg.AcceptButton=accept;dlg.CancelButton=cancel;
         if(dlg.ShowDialog(this)!=DialogResult.OK)return;
@@ -1755,29 +1764,29 @@ namespace QuietMix {
       list.Items.AddRange(options);box.Controls.Add(list,1,row);return list;
     }
     void EditBehavior(){
-      using(var dlg=new Form{Text="QuietMix · Настройки",StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,ClientSize=new Size(460,274),BackColor=Theme.Panel,ForeColor=Theme.Text,Font=Theme.Font(10),ShowInTaskbar=false,MaximizeBox=false,MinimizeBox=false}){
+      using(var dlg=new Form{Text=Ui("QuietMix · Настройки","QuietMix · Settings"),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,ClientSize=new Size(460,274),BackColor=Theme.Panel,ForeColor=Theme.Text,Font=Theme.Font(10),ShowInTaskbar=false,MaximizeBox=false,MinimizeBox=false}){
         var box=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=7,Padding=new Padding(16,12,16,12)};
         box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,51));box.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,49));
         foreach(int h in new[]{34,36,33,33,27,34,41})box.RowStyles.Add(new RowStyle(SizeType.Absolute,h));
         dlg.Controls.Add(box);
-        var heading=Lab("Речь и управление",15,Theme.Text,true);box.Controls.Add(heading,0,0);box.SetColumnSpan(heading,2);
-        var filter=new GlassSwitch{Text="Фильтр речи",ForeColor=Theme.Text,Dock=DockStyle.Fill,Checked=prefs.Filter};box.Controls.Add(filter,0,1);
-        box.Controls.Add(Lab("Меньше реакции на щелчки",9,Theme.Muted),1,1);
-        box.Controls.Add(Lab("Возврат громкости",10,Theme.Text),0,2);
-        var release=SettingChoice(box,2,"Возврат",new object[]{"Быстро","Плавно"});release.SelectedIndex=prefs.Smooth?1:0;
-        box.Controls.Add(Lab("Клавиши паузы",10,Theme.Text),0,3);
-        var mods=SettingChoice(box,3,"Модификаторы",ModifierNames);mods.SelectedIndex=Math.Max(0,Array.IndexOf(ModifierOptions,prefs.HotMods));
+        var heading=Lab(Ui("Речь и управление","Speech and controls"),15,Theme.Text,true);box.Controls.Add(heading,0,0);box.SetColumnSpan(heading,2);
+        var filter=new GlassSwitch{Text=Ui("Фильтр речи","Speech filter"),ForeColor=Theme.Text,Dock=DockStyle.Fill,Checked=prefs.Filter};box.Controls.Add(filter,0,1);
+        box.Controls.Add(Lab(Ui("Меньше реакции на щелчки","Respond less to clicks"),9,Theme.Muted),1,1);
+        box.Controls.Add(Lab(Ui("Возврат громкости","Volume recovery"),10,Theme.Text),0,2);
+        var release=SettingChoice(box,2,Ui("Возврат","Recovery"),new object[]{Ui("Быстро","Fast"),Ui("Плавно","Smooth")});release.SelectedIndex=prefs.Smooth?1:0;
+        box.Controls.Add(Lab(Ui("Клавиши паузы","Pause shortcut"),10,Theme.Text),0,3);
+        var mods=SettingChoice(box,3,Ui("Модификаторы","Modifiers"),ModifierNames);mods.SelectedIndex=Math.Max(0,Array.IndexOf(ModifierOptions,prefs.HotMods));
         var codes=Enumerable.Range((int)Keys.F1,11).Concat(Enumerable.Range((int)Keys.D0,10)).ToArray();
-        var key=SettingChoice(box,4,"Клавиша",codes.Select(k=>(object)KeyName(k)).ToArray());key.SelectedIndex=Array.IndexOf(codes,prefs.HotKey);
-        var status=Lab(hotkey?"Сейчас: "+ShortcutText():"Клавиша не зарегистрирована",9,Theme.Muted);box.Controls.Add(status,0,5);box.SetColumnSpan(status,2);
-        var cancel=new Button{Text="Отмена",DialogResult=DialogResult.Cancel};
-        var accept=new Button{Text="Сохранить"};
+        var key=SettingChoice(box,4,Ui("Клавиша","Key"),codes.Select(k=>(object)KeyName(k)).ToArray());key.SelectedIndex=Array.IndexOf(codes,prefs.HotKey);
+        var status=Lab(hotkey?Ui("Сейчас: ","Current: ")+ShortcutText():Ui("Клавиша не зарегистрирована","No shortcut is registered"),9,Theme.Muted);box.Controls.Add(status,0,5);box.SetColumnSpan(status,2);
+        var cancel=new Button{Text=Ui("Отмена","Cancel"),DialogResult=DialogResult.Cancel};
+        var accept=new Button{Text=Ui("Сохранить","Save")};
         StyleButton(cancel,false);StyleButton(accept,true);
         box.Controls.Add(cancel,0,6);box.Controls.Add(accept,1,6);dlg.AcceptButton=accept;dlg.CancelButton=cancel;
         accept.Click+=delegate{
           if(!SetHotkey(ModifierOptions[mods.SelectedIndex],codes[key.SelectedIndex])){
             bool unchanged=ModifierOptions[mods.SelectedIndex]==prefs.HotMods&&codes[key.SelectedIndex]==prefs.HotKey;
-            if(!unchanged){status.Text="Сочетание занято. Прежнее не изменено.";return;}
+            if(!unchanged){status.Text=Ui("Сочетание занято. Прежнее не изменено.","Shortcut is in use. The previous shortcut was kept.");return;}
           }
           prefs.Filter=filter.Checked;prefs.Smooth=release.SelectedIndex==1;
           voiceLatch=new VoiceLatch();UpdateKeysLabel();SaveSoon();dlg.DialogResult=DialogResult.OK;
@@ -1795,19 +1804,19 @@ namespace QuietMix {
         dlg.Controls.Add(box);
         box.Controls.Add(Lab(title,15,Theme.Text,true),0,0);
         int current;
-        var own=new GlassSwitch{Text="Свой процент вместо общего",ForeColor=Theme.Text,Dock=DockStyle.Fill,Checked=routePrefs.Custom.TryGetValue(key,out current)};
+        var own=new GlassSwitch{Text=Ui("Свой процент вместо общего","Use a custom percentage"),ForeColor=Theme.Text,Dock=DockStyle.Fill,Checked=routePrefs.Custom.TryGetValue(key,out current)};
         box.Controls.Add(own,0,1);
         var adjust=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=new Padding(0),ColumnCount=2,RowCount=1};
         adjust.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));adjust.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,62));
-        var slider=new DialSlider{Minimum=0,Maximum=100,Value=own.Checked?current:amount.Value,Enabled=own.Checked,Dock=DockStyle.Fill,AccessibleName="На сколько приглушать"};
+        var slider=new DialSlider{Minimum=0,Maximum=100,Value=own.Checked?current:amount.Value,Enabled=own.Checked,Dock=DockStyle.Fill,AccessibleName=Ui("На сколько приглушать","Amount to duck")};
         var value=Lab(slider.Value+"%",12,Theme.Blue,true,ContentAlignment.MiddleRight);
         slider.ValueChanged+=delegate{value.Text=slider.Value+"%";};
         own.CheckedChanged+=delegate{slider.Enabled=own.Checked;if(!own.Checked)slider.Value=amount.Value;};
         adjust.Controls.Add(slider,0,0);adjust.Controls.Add(value,1,0);box.Controls.Add(adjust,0,2);
         var buttons=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=new Padding(0),ColumnCount=2,RowCount=1};
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
-        var cancel=new Button{Text="Отмена",DialogResult=DialogResult.Cancel};
-        var accept=new Button{Text="Сохранить",DialogResult=DialogResult.OK};
+        var cancel=new Button{Text=Ui("Отмена","Cancel"),DialogResult=DialogResult.Cancel};
+        var accept=new Button{Text=Ui("Сохранить","Save"),DialogResult=DialogResult.OK};
         StyleButton(cancel,false);StyleButton(accept,true);
         buttons.Controls.Add(cancel,0,0);buttons.Controls.Add(accept,1,0);box.Controls.Add(buttons,0,3);
         dlg.AcceptButton=accept;dlg.CancelButton=cancel;
@@ -2054,7 +2063,7 @@ namespace QuietMix {
       Require(cal.TryThreshold(out measured) && measured>=-42 && measured<=-39,"calibration did not separate speech from noise");
       var bad=new Calibration();for(int ms=0;ms<5300;ms+=30)bad.Add(ms,-52);
       Require(!bad.TryThreshold(out measured),"calibration accepted no speech");
-      var profile=new MixPrefs{Amount=70,Threshold=-44,Device="Микрофон",Profile=2,HotMods=6,HotKey=(int)Keys.F8,Smooth=true,Filter=false};
+      var profile=new MixPrefs{English=true,Amount=70,Threshold=-44,Device="Микрофон",Profile=2,HotMods=6,HotKey=(int)Keys.F8,Smooth=true,Filter=false};
       profile.Pinned.Add("Chrome");profile.Excluded.Add("Discord");
       profile.TourSeen=true;profile.PeakGuardEnabled=true;profile.PeakApps.Add("Chrome");profile.PeakApps.Add("Discord");
       profile.Selected.Add("Chrome");profile.Custom["spotify"]=80;profile.Custom["Discord"]=0;
@@ -2063,7 +2072,7 @@ namespace QuietMix {
         profile.Save(file);
         profile.Amount=75;profile.Save(file);
         var round=MixPrefs.Load(file);
-        Require(round.Threshold==-44 && round.Device=="Микрофон" && round.Selected.Contains("CHROME"),"profile selection did not roundtrip");
+        Require(round.English && round.Threshold==-44 && round.Device=="Микрофон" && round.Selected.Contains("CHROME"),"profile selection did not roundtrip");
         Require(round.Profile==2 && round.HotMods==6 && round.HotKey==(int)Keys.F8 && round.Smooth && !round.Filter,"behavior settings did not roundtrip");
         Require(round.TourSeen&&!new MixPrefs().TourSeen,"tour dismissal did not persist");Require(round.PeakApps.Count==2&&round.GuardsPeaks("chrome")&&!round.GuardsPeaks("discord")&&!round.GuardsPeaks("edge"),"peak selection, exclusion or fallback");
         round.PeakGuardEnabled=false;Require(!round.GuardsPeaks("chrome")&&!new MixPrefs{PeakGuardEnabled=true}.GuardsPeaks("chrome"),"peak guard is not opt-in");

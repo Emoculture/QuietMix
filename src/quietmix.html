@@ -751,23 +751,23 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
     />
   </filter>
 </svg><main id="app" class="app">
-<header class="top"><div class="brand"><img id="brandIcon" alt="" width="53" height="53" hidden><div><small>ПУНКТ УПРАВЛЕНИЯ</small><b id="brandName">QuietMix</b></div></div><div class="tools"><div class="segment" aria-label="Режим"><button data-mode="cap" aria-pressed="true">Авто‑лимит</button><button data-mode="voice" aria-pressed="false">По голосу</button></div><button id="themeToggle" class="pill themeToggle" type="button" data-cmd="theme" title="Включить чёрную тему" aria-label="Включить чёрную тему"><svg class="themeMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg><svg class="themeSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></svg></button><button id="more" class="pill" type="button" aria-expanded="false" aria-controls="extraPanel" aria-label="Ещё"><span class="moreText" aria-hidden="true"><span>Ещё</span><span>Свернуть</span></span><svg class="moreChevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="tourHelp" class="pill" type="button" aria-label="Как пользоваться QuietMix" title="Открыть короткий тур">?</button></div></header>
-<section class="stage" aria-label="Источники звука"><div class="light"></div><div class="mat"></div>
+<header class="top"><div class="brand"><img id="brandIcon" alt="" width="53" height="53" hidden><div><small>ПУНКТ УПРАВЛЕНИЯ</small><b id="brandName">QuietMix</b></div></div><div class="tools"><div class="segment" data-ru-aria-label="Режим" aria-label="Режим"><button data-mode="cap" aria-pressed="true">Авто‑лимит</button><button data-mode="voice" aria-pressed="false">По голосу</button></div><button id="languageToggle" class="pill" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button><button id="themeToggle" class="pill themeToggle" type="button" data-cmd="theme" data-ru-title="Включить чёрную тему" title="Включить чёрную тему" data-ru-aria-label="Включить чёрную тему" aria-label="Включить чёрную тему"><svg class="themeMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg><svg class="themeSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></svg></button><button id="more" class="pill" type="button" aria-expanded="false" aria-controls="extraPanel" data-ru-aria-label="Ещё" aria-label="Ещё"><span class="moreText" aria-hidden="true"><span>Ещё</span><span>Свернуть</span></span><svg class="moreChevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="tourHelp" class="pill" type="button" data-ru-aria-label="Как пользоваться QuietMix" aria-label="Как пользоваться QuietMix" data-ru-title="Открыть короткий тур" title="Открыть короткий тур">?</button></div></header>
+<section class="stage" data-ru-aria-label="Источники звука" aria-label="Источники звука"><div class="light"></div><div class="mat"></div>
 <svg class="ribbons" viewBox="0 0 1200 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="l1" x2="1" y2="1"><stop stop-color="#83bcff" stop-opacity=".75"/><stop offset="1" stop-color="#c5a5fb" stop-opacity=".71"/></linearGradient><linearGradient id="l2" x2="1" y2="1"><stop stop-color="#68d5db" stop-opacity=".54"/><stop offset="1" stop-color="#8f9cf5" stop-opacity=".55"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M -60 168 C260 -20 419 311 618 155 S890 19 1240 78 L1240 196 C944 104 820 145 666 236 S391 302 -60 264Z" fill="url(#l1)" filter="url(#blur)"/><path d="M -40 342 C260 455 370 176 628 282 S959 438 1240 315 L1240 423 C992 509 805 417 599 353 S252 514 -40 436Z" fill="url(#l2)" filter="url(#blur)"/></svg>
 <svg class="wires" viewBox="0 0 1200 480" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-width="2.1"><path id="w0" d="M343 147 C410 147 429 197 499 197" stroke="#279b78"/><path id="w1" d="M857 147 C790 147 771 197 701 197" stroke="#bf843d"/><path id="w2" d="M343 331 C410 331 429 281 499 281" stroke="#597ddd"/><path id="w3" d="M857 331 C790 331 771 281 701 281" stroke="#9e70ba"/></g></svg>
 <div class="mid"><div class="sphere"><svg viewBox="0 0 200 200" class="ring" aria-hidden="true"><circle class="rim" cx="100" cy="100" r="95"/><circle id="arc" class="arc" cx="100" cy="100" r="95" pathLength="100" stroke-dasharray="65 100"/></svg><div id="centerCaption" class="cap">Макс. громкость</div><div id="center" class="num">65%</div><div id="centerHint" class="hint">Готов к запуску</div><svg id="miniWave" class="miniWave" viewBox="0 0 110 24" hidden aria-hidden="true"><polyline id="miniLine" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
 <div class="empty" id="empty">Включи музыку или видео, чтобы появились источники.</div>
-<button id="cat" class="cat asleep" type="button" aria-label="Погладить кота QuietMix" title="Погладить кота"><svg viewBox="0 0 70 50" aria-hidden="true"><path d="M51 34 C74 34 61 10 54 18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 30 L12 10 Q12 6 16 9 L24 16 H37 L47 9 Q50 7 50 12 L50 28 Q56 34 50 40 Q46 45 32 45 Q17 45 12 40 Q7 35 12 30Z" fill="var(--soft)" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><ellipse class="eye" cx="25" cy="30" rx="2.2" ry="3.7"/><ellipse class="eye" cx="38" cy="30" rx="2.2" ry="3.7"/><path d="M29 36 Q32 33 35 36 Q32 39 29 36"/></g></svg></button></section>
+<button id="cat" class="cat asleep" type="button" data-ru-aria-label="Погладить кота QuietMix" aria-label="Погладить кота QuietMix" data-ru-title="Погладить кота" title="Погладить кота"><svg viewBox="0 0 70 50" aria-hidden="true"><path d="M51 34 C74 34 61 10 54 18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 30 L12 10 Q12 6 16 9 L24 16 H37 L47 9 Q50 7 50 12 L50 28 Q56 34 50 40 Q46 45 32 45 Q17 45 12 40 Q7 35 12 30Z" fill="var(--soft)" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><ellipse class="eye" cx="25" cy="30" rx="2.2" ry="3.7"/><ellipse class="eye" cx="38" cy="30" rx="2.2" ry="3.7"/><path d="M29 36 Q32 33 35 36 Q32 39 29 36"/></g></svg></button></section>
 <div class="deckFold" id="extraPanel" inert><section class="deck"><div class="deckInner"><div class="panel voiceDeckGlass"><div class="label" id="entryTitle">Источники звука</div><div class="desc" id="entryDesc">Приложения появятся сами. У каждого можно задать свой максимум.</div><div class="rowselect" id="voiceInputs" hidden>
 <label class="voiceField voiceDevice" for="device">
 <span class="voiceFieldIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg></span>
-<span class="voiceControl"><span class="voiceName">Микрофон</span><select id="device" aria-label="Микрофон"></select></span>
+<span class="voiceControl"><span class="voiceName">Микрофон</span><select id="device" data-ru-aria-label="Микрофон" aria-label="Микрофон"></select></span>
 <svg class="voiceChevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></label>
 <label class="voiceField voiceProfile" for="profile">
 <span class="voiceFieldIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4v16m7-16v16m7-16v16"/><circle cx="5" cy="8" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="19" cy="10" r="2"/></svg></span>
-<span class="voiceControl"><span class="voiceName">Профиль</span><select id="profile" aria-label="Профиль"><option value="0">Мой</option><option value="1">Игра</option><option value="2">Звонок</option><option value="3">Музыка</option></select></span>
+<span class="voiceControl"><span class="voiceName">Профиль</span><select id="profile" data-ru-aria-label="Профиль" aria-label="Профиль"><option value="0">Мой</option><option value="1">Игра</option><option value="2">Звонок</option><option value="3">Музыка</option></select></span>
 <svg class="voiceChevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></label>
-<button id="micCheckOpen" class="pill" type="button">Тест микрофона</button></div><div class="advFold" inert><div class="advClip"><div class="adv"><button class="pill" data-cmd="scan">Обновить список</button><button id="peakToggle" type="button" class="pill peakToggle" role="switch" aria-checked="false" data-cmd="peak">Защита от всплесков · выкл.</button><button class="pill voice" data-cmd="calibrate">Автопорог</button><button class="pill voice" data-cmd="behavior">Настройки звука</button><label class="pill voice thresholdBox">Порог <input id="threshold" type="range" min="-60" max="-15" value="-38" aria-label="Порог микрофона"><output id="thresholdText">−38 дБ</output></label></div></div></div><div id="peakNote" class="capExtra">Отметь нужные приложения кнопкой с молнией на карточках. Первый резкий пик может пройти.</div></div><div class="panel"><div class="label" id="targetTitle">Общий максимум: 65%</div><div class="set"><input id="target" type="range" min="0" max="100" value="65" aria-label="Общий максимум"></div><div id="presets" class="presets"></div></div></div></section></div>
+<button id="micCheckOpen" class="pill" type="button">Тест микрофона</button></div><div class="advFold" inert><div class="advClip"><div class="adv"><button class="pill" data-cmd="scan">Обновить список</button><button id="peakToggle" type="button" class="pill peakToggle" role="switch" aria-checked="false" data-cmd="peak">Защита от всплесков · выкл.</button><button class="pill voice" data-cmd="calibrate">Автопорог</button><button class="pill voice" data-cmd="behavior">Настройки звука</button><label class="pill voice thresholdBox"><span data-ru>Порог</span> <input id="threshold" type="range" min="-60" max="-15" value="-38" data-ru-aria-label="Порог микрофона" aria-label="Порог микрофона"><output id="thresholdText">−38 дБ</output></label></div></div></div><div id="peakNote" class="capExtra">Отметь нужные приложения кнопкой с молнией на карточках. Первый резкий пик может пройти.</div></div><div class="panel"><div class="label" id="targetTitle">Общий максимум: 65%</div><div class="set"><input id="target" type="range" min="0" max="100" value="65" data-ru-aria-label="Общий максимум" aria-label="Общий максимум"></div><div id="presets" class="presets"></div></div></div></section></div>
 <footer class="foot voiceFootGlass">
 <div class="status" role="status">
 <span class="footBadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h3l3-6 4 12 3-6h5"/></svg></span>
@@ -789,6 +789,146 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
 </dialog><script>
 "use strict";
 const $=x=>document.getElementById(x), bridge=window.chrome&&window.chrome.webview;
+
+const english=Object.freeze({
+ "ПУНКТ УПРАВЛЕНИЯ": "CONTROL CENTER",
+ "Режим": "Mode",
+ "Авто‑лимит": "Auto-limit",
+ "По голосу": "Voice ducking",
+ "Включить чёрную тему": "Switch to black theme",
+ "Включить светлую тему": "Switch to light theme",
+ "Ещё": "More",
+ "Свернуть": "Collapse",
+ "Как пользоваться QuietMix": "How to use QuietMix",
+ "Открыть короткий тур": "Open the quick tour",
+ "Источники звука": "Audio sources",
+ "Макс. громкость": "Volume cap",
+ "Готов к запуску": "Ready to start",
+ "Включи музыку или видео, чтобы появились источники.": "Play music or a video to see audio sources.",
+ "Погладить кота QuietMix": "Pet the QuietMix cat",
+ "Погладить кота": "Pet the cat",
+ "Приложения появятся сами. У каждого можно задать свой максимум.": "Apps appear automatically. Set a separate cap for each.",
+ "Микрофон": "Microphone",
+ "Профиль": "Profile",
+ "Мой": "Custom",
+ "Игра": "Gaming",
+ "Звонок": "Call",
+ "Музыка": "Music",
+ "Тест микрофона": "Mic test",
+ "Обновить список": "Refresh sources",
+ "Защита от всплесков · выкл.": "Spike protection · off",
+ "Автопорог": "Auto threshold",
+ "Настройки звука": "Audio settings",
+ "Порог": "Threshold",
+ "Порог микрофона": "Microphone threshold",
+ "−38 дБ": "−38 dB",
+ "Отметь нужные приложения кнопкой с молнией на карточках. Первый резкий пик может пройти.": "Use the lightning button for the apps you want to protect. The first sharp spike can still get through.",
+ "Общий максимум: 65%": "Global cap: 65%",
+ "Общий максимум": "Global cap",
+ "Ctrl + Alt + F9 · Пауза / Продолжить": "Ctrl + Alt + F9 · Pause / Resume",
+ "В трей": "To tray",
+ "Включить": "Start",
+ "Знакомство с QuietMix": "Welcome to QuietMix",
+ "Пропустить": "Skip",
+ "Назад": "Back",
+ "Дальше": "Next",
+ "Громкость": "Volume",
+ "Приложения": "Apps",
+ "0 источников": "0 sources",
+ "Активные источники звука": "Active audio sources",
+ "Процент на карточке задаёт отдельный лимит.": "The percentage on a card sets a per-app cap.",
+ "Открепить": "Unpin",
+ "Закрепить источник": "Pin source",
+ "Снять исключение": "Remove exclusion",
+ "Не менять громкость": "Exclude from volume changes",
+ "Защита недоступна: источник исключён": "Protection unavailable: source excluded",
+ "Выключить защиту от всплесков": "Turn off spike protection",
+ "Включить защиту от всплесков": "Turn on spike protection",
+ "Управлять звуком: ": "Control audio: ",
+ "Лимит": "Cap",
+ "Приглушение": "Ducking",
+ "Общий": "Global",
+ "Настройка громкости: ": "Volume setting: ",
+ "Скажи пару фраз, потом помолчи. QuietMix покажет, что сделал бы со звуком. Громкость не меняется, голос не записывается.": "Say a few words, then pause. QuietMix will show what it would do. Volume stays unchanged and your voice is not recorded.",
+ "Уровень микрофона": "Microphone level",
+ "Повторить": "Repeat",
+ "Закрыть": "Close",
+ "Тишина · громкость не менялась бы": "Quiet · volume would stay the same",
+ "Речь обнаружена": "Speech detected",
+ "Громкость возвращалась бы": "Volume would be returning",
+ "Готово · микрофон услышал речь": "Done · microphone detected speech",
+ "Сигнал есть, но речь не распознана": "Signal detected, but no speech recognized",
+ "Нет сигнала · проверь микрофон": "No signal · check your microphone",
+ "Не удалось открыть выбранный микрофон": "Could not open the selected microphone",
+ "Сначала поставь режим «По голосу» на паузу": "Pause Voice ducking first",
+ "Подключаю микрофон…": "Opening microphone…",
+ " дБ": " dB",
+ "Стало бы ": "Would be ",
+ "% от исходной громкости": "% of original volume",
+ " с": " s",
+ "Источников: ": "Sources: ",
+ "Молния включает защиту от всплесков.": "The lightning button enables spike protection.",
+ "Процент задаёт лимит, щит исключает источник.": "The percentage sets a cap; the shield excludes the source.",
+ "Тумблер включает приглушение, щит защищает источник.": "The switch enables ducking; the shield excludes the source.",
+ "Лимит включён": "Volume cap is on",
+ " дБ · порог": " dB threshold",
+ "Захват голоса": "Voice capture",
+ "Приложения появятся сами. Нажми процент на карточке, чтобы задать отдельный максимум.": "Apps appear automatically. Select a percentage on a card to set a separate cap.",
+ "Защита от всплесков · ": "Spike protection · ",
+ "вкл.": "on",
+ "выкл.": "off",
+ "Общий максимум: ": "Global cap: ",
+ "Приглушение: ": "Ducking: ",
+ "без лимита": "unlimited",
+ "Без лимита": "Unlimited",
+ "Выбери режим": "Choose a mode",
+ "Авто-лимит держит приложения в пределах максимума. «По голосу» приглушает выбранные источники, пока ты говоришь.": "Auto-limit caps app volume. Voice ducking lowers selected sources while you speak.",
+ "Настрой громкость": "Set the volume",
+ "Большой ползунок и готовые проценты задают лимит или силу приглушения. Понижай только столько, сколько нужно.": "Use the slider or a preset to set the cap or how much to duck.",
+ "У каждого свой уровень": "Set per-app levels",
+ "Процент задаёт отдельный лимит, булавка закрепляет карточку, щит исключает приложение. Включи звук, чтобы появился первый источник.": "Set a per-app cap, pin a card, or exclude it with the shield. Play audio to show your first source.",
+ "Запусти, когда удобно": "Start when ready",
+ "Нажми «Включить». Кнопка в том же месте ставит микшер на паузу. Авто-лимит не использует микрофон.": "Select Start. The same button pauses the mixer. Auto-limit does not use your microphone.",
+ "Шаг ": "Step ",
+ " из ": " of ",
+ "Готово": "Done",
+ "Делаю тест…": "Running test…",
+ "Ещё раз": "Try again",
+ "Переключить язык": "Switch language",
+ "Английский": "English",
+ "Русский": "Russian"
+});
+let language="ru";
+function t(ru){return language==="en"&&Object.hasOwn(english,ru)?english[ru]:ru;}
+let staticCopy;
+function applyLanguage(code) {
+ const next=code==="en"?"en":"ru";
+ if(staticCopy&&language===next)return;
+ language=next;
+ document.documentElement.lang=language;
+ if(!staticCopy){
+  const excluded=new Set(["centerCaption","centerHint","entryTitle","entryDesc","status","primary","keys","targetTitle","thresholdText","peakToggle","tourHeading","tourNext"]);
+  staticCopy=[];
+  for(const node of document.querySelectorAll("#app *, #tourDialog *")){
+   if(node.childNodes.length===1&&node.firstChild.nodeType===Node.TEXT_NODE&&!excluded.has(node.id)&&Object.hasOwn(english,node.textContent)){
+    const ru=node.textContent;staticCopy.push(()=>{node.textContent=t(ru);});
+   }
+   for(const attr of ["aria-label","title"]){
+    const ru=node.getAttribute("data-ru-"+attr)||node.getAttribute(attr);
+    if(ru&&Object.hasOwn(english,ru)&&node.id!=="themeToggle"&&node.id!=="more")staticCopy.push(()=>node.setAttribute(attr,t(ru)));
+   }
+  }
+ }
+ for(const refresh of staticCopy)refresh();
+ const button=$("languageToggle"), label=language==="en"?"Переключить на русский":"Switch to English";
+ button.textContent=language==="en"?"RU":"EN";button.lang=language==="en"?"ru":"en";
+ button.setAttribute("aria-label",label);button.title=label;
+ boardTitle.textContent=t("Приложения");matrix.setAttribute("aria-label",t("Активные источники звука"));
+ set($("more"),"aria-label",t(adv?"Свернуть":"Ещё"));
+ lastMode="";
+ if(tourDialog.open)showTourStep();
+}
+
 const post=(cmd,extra={})=>bridge&&bridge.postMessage(Object.assign({cmd},extra));
 
 function element(tag,cls){const node=document.createElement(tag);node.className=cls||"";return node;}
@@ -796,12 +936,12 @@ const stage=document.querySelector(".stage"), mid=document.querySelector(".mid")
 const control=element("div","controlGrid"), volumeTile=element("section","iosTile volumeTile liquid-glass liquid-glass--vision"), board=element("section","iosTile sourceBoard liquid-glass liquid-glass--subtle");
 const caption=element("div","tileCaption");
 const speaker='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9a4 4 0 010 6m2-8a7 7 0 010 10"/></svg>';
-caption.innerHTML=speaker+'<span>Громкость</span>';volumeTile.append(caption);
+caption.innerHTML=speaker+'<span data-ru>Громкость</span>';volumeTile.append(caption);
 const pillar=element("div","volPillar");pillar.append(element("div","volFill"));pillar.insertAdjacentHTML("beforeend",speaker);pillar.append($("target"));volumeTile.append(pillar,mid,$("presets"));
 const boardHead=element("div","boardHead"), boardTitle=element("div","tileCaption"), sourceCount=element("div","sourceCount");
-boardTitle.textContent="Приложения";sourceCount.textContent="0 источников";boardHead.append(boardTitle,sourceCount);
-const matrix=element("div","matrix");matrix.id="sourceMatrix";matrix.dataset.variant="tabs";matrix.setAttribute("role","region");matrix.setAttribute("aria-label","Активные источники звука");
-const boardFoot=element("div","boardFoot"), guide=element("p","guide");guide.textContent="Процент на карточке задаёт отдельный лимит.";boardFoot.append($("empty"),guide);
+boardTitle.textContent=t("Приложения");sourceCount.textContent=t("0 источников");boardHead.append(boardTitle,sourceCount);
+const matrix=element("div","matrix");matrix.id="sourceMatrix";matrix.dataset.variant="tabs";matrix.setAttribute("role","region");matrix.setAttribute("aria-label",t("Активные источники звука"));
+const boardFoot=element("div","boardFoot"), guide=element("p","guide");guide.textContent=t("Процент на карточке задаёт отдельный лимит.");boardFoot.append($("empty"),guide);
 const scrollGlass=element("span","qmScrollGlass"),scrollThumb=element("span","qmScrollThumb"),scrollShine=element("span","qmScrollShine");
 
 scrollGlass.hidden=true;scrollGlass.setAttribute("aria-hidden","true");
@@ -867,11 +1007,11 @@ function card(a){const e=document.createElement("article");e.className="card";e.
  e.querySelector(".pinAction").onclick=()=>post("pin",{key:a.id});e.querySelector(".safeAction").onclick=()=>post("exclude",{key:a.id});e.querySelector(".peakAction").onclick=()=>post("peakApp",{key:a.id});
  e.querySelector(".switch").onclick=()=>post("route",{key:a.id});e.querySelector(".per").onclick=()=>post("rule",{key:a.id});return e;}
 function paintCard(a,e){const icon=e.querySelector(".icon");if(a.icon){let im=icon.querySelector("img");if(!im){im=document.createElement("img");im.alt="";icon.replaceChildren(im);}if(im.getAttribute("src")!==a.icon)im.src=a.icon;}else if(String(a.id).toLowerCase()==="chrome"){if(!icon.querySelector(".chrome-mark"))icon.replaceChildren($("chromeMark").content.cloneNode(true));}else if(icon.firstElementChild||!icon.textContent){icon.textContent=a.name.slice(0,2).toUpperCase();}e.querySelector(".title").textContent=a.name;e.querySelector(".title").title=a.name;
- const pin=e.querySelector(".pinAction"),safe=e.querySelector(".safeAction");set(pin,"aria-pressed",!!a.pinned);set(safe,"aria-pressed",!!a.excluded);pin.title=a.pinned?"Открепить":"Закрепить источник";safe.title=a.excluded?"Снять исключение":"Не менять громкость";set(pin,"aria-label",pin.title+": "+a.name);set(safe,"aria-label",safe.title+": "+a.name);
- const peak=e.querySelector(".peakAction");peak.hidden=state.mode!=="cap"||!state.peakGuard;peak.disabled=!!a.excluded;set(peak,"aria-pressed",!!a.peak&&!a.excluded);peak.title=a.excluded?"Защита недоступна: источник исключён":a.peak?"Выключить защиту от всплесков":"Включить защиту от всплесков";set(peak,"aria-label",peak.title+": "+a.name);
- let sw=e.querySelector(".switch");sw.disabled=state.mode==="voice"&&!!a.excluded;set(sw,"aria-checked",a.on);set(sw,"aria-label","Управлять звуком: "+a.name);
- const volumeNode=e.querySelector(".vol");volumeNode.dataset.caption="Громкость";volumeNode.textContent=a.volume<0?"—":a.volume+"%";e.querySelector(".meter i").style.width=Math.max(0,a.volume)+"%";
- let per=e.querySelector(".per");per.disabled=!!a.excluded;per.dataset.caption=state.mode==="cap"?"Лимит":"Приглушение";per.textContent=a.rule<0?(matrix.dataset.layout==="list"?state.value+"%":"Общий"):a.rule+"%";set(per,"aria-label","Настройка громкости: "+a.name);}
+ const pin=e.querySelector(".pinAction"),safe=e.querySelector(".safeAction");set(pin,"aria-pressed",!!a.pinned);set(safe,"aria-pressed",!!a.excluded);pin.title=a.pinned?t("Открепить"):t("Закрепить источник");safe.title=a.excluded?t("Снять исключение"):t("Не менять громкость");set(pin,"aria-label",pin.title+": "+a.name);set(safe,"aria-label",safe.title+": "+a.name);
+ const peak=e.querySelector(".peakAction");peak.hidden=state.mode!=="cap"||!state.peakGuard;peak.disabled=!!a.excluded;set(peak,"aria-pressed",!!a.peak&&!a.excluded);peak.title=a.excluded?t("Защита недоступна: источник исключён"):a.peak?t("Выключить защиту от всплесков"):t("Включить защиту от всплесков");set(peak,"aria-label",peak.title+": "+a.name);
+ let sw=e.querySelector(".switch");sw.disabled=state.mode==="voice"&&!!a.excluded;set(sw,"aria-checked",a.on);set(sw,"aria-label",t("Управлять звуком: ")+a.name);
+ const volumeNode=e.querySelector(".vol");volumeNode.dataset.caption=t("Громкость");volumeNode.textContent=a.volume<0?"—":a.volume+"%";e.querySelector(".meter i").style.width=Math.max(0,a.volume)+"%";
+ let per=e.querySelector(".per");per.disabled=!!a.excluded;per.dataset.caption=state.mode==="cap"?t("Лимит"):t("Приглушение");per.textContent=a.rule<0?(matrix.dataset.layout==="list"?state.value+"%":t("Общий")):a.rule+"%";set(per,"aria-label",t("Настройка громкости: ")+a.name);}
 
 let layoutGhost=null;
 const cardMotion=(node,frames,length,delay=0,keeper=false)=>{
@@ -1009,7 +1149,7 @@ probeDialog.id="micCheckDialog";probeDialog.className="micCheckShell";probeDialo
 probeDialog.innerHTML='<h2 id="micCheckHeading">Тест микрофона</h2><p>Скажи пару фраз, потом помолчи. QuietMix покажет, что сделал бы со звуком. Громкость не меняется, голос не записывается.</p><div class="micCheckReadout"><div class="micCheckLabels"><span>Уровень микрофона</span><strong id="micCheckDb">—</strong></div><div id="micCheckLevel" class="micCheckTrack" role="meter" aria-label="Уровень микрофона" aria-valuemin="-65" aria-valuemax="0" aria-valuenow="-65"><i></i><b aria-hidden="true"></b></div><p id="micCheckResult" role="status"></p><span id="micCheckGain"></span></div><div class="micCheckActions"><span id="micCheckTime"></span><button class="pill" type="button" id="micCheckRepeat">Повторить</button><button class="pill primary" type="button" id="micCheckClose" autofocus>Закрыть</button></div>';
 $("app").appendChild(probeDialog);
 const probeMessages={listening:"Тишина · громкость не менялась бы",speech:"Речь обнаружена",returning:"Громкость возвращалась бы",done:"Готово · микрофон услышал речь",noSpeech:"Сигнал есть, но речь не распознана",noSignal:"Нет сигнала · проверь микрофон",unavailable:"Не удалось открыть выбранный микрофон",busy:"Сначала поставь режим «По голосу» на паузу", "":"Подключаю микрофон…"};
-const probeBegin=()=>{txt("micCheckResult",probeMessages[""]);$("micCheckRepeat").disabled=true;post("micCheckStart");};
+const probeBegin=()=>{txt("micCheckResult",t(probeMessages[""]));$("micCheckRepeat").disabled=true;post("micCheckStart");};
 probeOpen.onclick=()=>{if(!probeDialog.open){probeDialog.showModal();probeBegin();}};
 $("micCheckRepeat").onclick=probeBegin;
 $("micCheckClose").onclick=()=>probeDialog.close();
@@ -1020,37 +1160,38 @@ function renderMicCheck(s,isCap){
  const q=s.micCheck,level=$("micCheckLevel");
  level.querySelector("i").style.width=Math.max(0,(q.db+65)/65*100)+"%";
  level.querySelector("b").style.left=Math.max(0,(s.threshold+65)/65*100)+"%";set(level,"aria-valuenow",q.db);
- txt("micCheckDb",q.active?q.db+" дБ":"—");
- const msg=$("micCheckResult");if(msg.dataset.phase!==q.phase){msg.dataset.phase=q.phase;msg.textContent=probeMessages[q.phase]||"";}
- txt("micCheckGain",q.active?"Стало бы "+q.remaining+"% от исходной громкости":"");
- txt("micCheckTime",q.active?q.seconds+" с":"");$("micCheckRepeat").disabled=q.active||!q.phase||q.phase==="busy";
+ txt("micCheckDb",q.active?q.db+t(" дБ"):"—");
+ const msg=$("micCheckResult");if(msg.dataset.phase!==q.phase||msg.dataset.lang!==language){msg.dataset.phase=q.phase;msg.dataset.lang=language;msg.textContent=probeMessages[q.phase]?t(probeMessages[q.phase]):"";}
+ txt("micCheckGain",q.active?t("Стало бы ")+q.remaining+t("% от исходной громкости"):"");
+ txt("micCheckTime",q.active?q.seconds+t(" с"):"");$("micCheckRepeat").disabled=q.active||!q.phase||q.phase==="busy";
 }
-function render(s){state=s;const isCap=s.mode==="cap";
+function render(s){applyLanguage(s.language);state=s;const isCap=s.mode==="cap";
  renderMicCheck(s,isCap);
  let app=$("app");for(const [k,v] of Object.entries(s.colors||{}))app.style.setProperty("--"+k,v);
  for(const [k,v] of Object.entries({flat:!s.glass,dark:s.dark,noGlow:!s.glow,noDots:!s.grid,noPet:!s.pet,radar:s.ring===1,eclipse:s.ring===2,showAdv:adv,voiceMode:!isCap}))app.classList.toggle(k,v);
  $("extraPanel").inert=isCap&&!adv;document.querySelector(".advFold").inert=!adv;
- const themeAction=s.dark?"Включить светлую тему":"Включить чёрную тему";set($("themeToggle"),"aria-label",themeAction);set($("themeToggle"),"title",themeAction);
+ const themeAction=s.dark?t("Включить светлую тему"):t("Включить чёрную тему");set($("themeToggle"),"aria-label",themeAction);set($("themeToggle"),"title",themeAction);
  document.body.style.background=s.colors.bg;const brand=$("brandIcon");if(s.logo&&!brand.getAttribute("src")){brand.src=s.logo;brand.hidden=false;}
+ set($("target"),"aria-label",isCap?t("Общий максимум"):t("Приглушение"));
  for(let b of document.querySelectorAll("[data-mode]"))set(b,"aria-pressed",b.dataset.mode===s.mode);
- pillar.style.setProperty("--v",s.value+"%");sourceCount.textContent="Источников: "+s.apps.length;guide.textContent=isCap?(s.peakGuard?"Молния включает защиту от всплесков.":"Процент задаёт лимит, щит исключает источник."):"Тумблер включает приглушение, щит защищает источник.";guide.hidden=s.apps.length===0;txt("centerCaption",isCap?"Макс. громкость":"Микрофон");
+ pillar.style.setProperty("--v",s.value+"%");sourceCount.textContent=t("Источников: ")+s.apps.length;guide.textContent=isCap?(s.peakGuard?t("Молния включает защиту от всплесков."):t("Процент задаёт лимит, щит исключает источник.")):t("Тумблер включает приглушение, щит защищает источник.");guide.hidden=s.apps.length===0;txt("centerCaption",isCap?t("Макс. громкость"):t("Микрофон"));
  txt("center",isCap?(s.value===100?"∞":s.value+"%"):s.readout);
- txt("centerHint",isCap?(s.running?"Лимит включён":"Готов к запуску"):(s.threshold+" дБ · порог"));
+ txt("centerHint",isCap?(s.running?t("Лимит включён"):t("Готов к запуску")):(s.threshold+t(" дБ · порог")));
  $("arc").style.strokeDasharray=(isCap?s.value:s.meter)+" 100";
  $("miniWave").hidden=isCap;if(!isCap){wave.shift();wave.push(s.meter);set($("miniLine"),"points",wave.map((v,i)=>(i*110/35).toFixed(1)+","+(19-v*.15).toFixed(1)).join(" "));}
- if(document.activeElement!==$("threshold"))$("threshold").value=s.threshold;txt("thresholdText",s.threshold+" дБ");
+ if(document.activeElement!==$("threshold"))$("threshold").value=s.threshold;txt("thresholdText",s.threshold+t(" дБ"));
  $("cat").classList.toggle("asleep",!s.talking);$("cat").classList.toggle("awake",s.talking);
- txt("entryTitle",isCap?"Источники звука":"Захват голоса");
- txt("entryDesc",isCap?"Приложения появятся сами. Нажми процент на карточке, чтобы задать отдельный максимум.":s.calInfo);
- $("peakToggle").hidden=!isCap;$("peakNote").hidden=!isCap;set($("peakToggle"),"aria-checked",!!s.peakGuard);txt("peakToggle","Защита от всплесков · "+(s.peakGuard?"вкл.":"выкл."));$("voiceInputs").hidden=isCap;for(let b of document.querySelectorAll(".voice"))b.hidden=isCap;
+ txt("entryTitle",isCap?t("Источники звука"):t("Захват голоса"));
+ txt("entryDesc",isCap?t("Приложения появятся сами. Нажми процент на карточке, чтобы задать отдельный максимум."):s.calInfo);
+ $("peakToggle").hidden=!isCap;$("peakNote").hidden=!isCap;set($("peakToggle"),"aria-checked",!!s.peakGuard);txt("peakToggle",t("Защита от всплесков · ")+(s.peakGuard?t("вкл."):t("выкл.")));$("voiceInputs").hidden=isCap;for(let b of document.querySelectorAll(".voice"))b.hidden=isCap;
  let dev=$("device");let dk=JSON.stringify(s.devices);
  if(dev.dataset.snapshot!==dk){dev.replaceChildren(...s.devices.map((n,i)=>new Option(n,i)));dev.dataset.snapshot=dk;}
  if(document.activeElement!==dev)dev.value=String(s.device);dev.disabled=s.running;
  if(document.activeElement!==$("profile"))$("profile").value=String(s.profile);
- txt("targetTitle",(isCap?"Общий максимум: ":"Приглушение: ")+(s.value===100&&isCap?"без лимита":s.value+"%"));
+ txt("targetTitle",(isCap?t("Общий максимум: "):t("Приглушение: "))+(s.value===100&&isCap?t("без лимита"):s.value+"%"));
  if(!drag&&document.activeElement!==$("target"))$("target").value=s.value;
  let list=isCap?[40,65,85,100]:[0,50,75,100];
- if(lastMode!==s.mode){$("presets").replaceChildren(...list.map(v=>{let b=document.createElement("button");b.type="button";b.dataset.v=v;b.textContent=isCap&&v===100?"Без лимита":v+"%";b.onclick=()=>post("amount",{value:v});return b;}));lastMode=s.mode;}
+ if(lastMode!==s.mode){$("presets").replaceChildren(...list.map(v=>{let b=document.createElement("button");b.type="button";b.dataset.v=v;b.textContent=isCap&&v===100?t("Без лимита"):v+"%";b.onclick=()=>post("amount",{value:v});return b;}));lastMode=s.mode;}
  for(let b of $("presets").children)b.classList.toggle("active",+b.dataset.v===s.value);
  txt("status",s.status);$("status").classList.toggle("on",s.running);txt("keys",s.shortcut);txt("primary",s.action);
  renderSources(s.apps);
@@ -1058,12 +1199,12 @@ function render(s){state=s;const isCap=s.mode==="cap";
 }
 for(let b of document.querySelectorAll("[data-cmd]"))b.onclick=()=>post(b.dataset.cmd);
 for(let b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{matrix.scrollTop=0;post("mode",{value:b.dataset.mode});};
-$("more").onclick=()=>{adv=!adv;set($("more"),"aria-expanded",adv);set($("more"),"aria-label",adv?"Свернуть":"Ещё");if(state)render(state);};
+$("more").onclick=()=>{adv=!adv;set($("more"),"aria-expanded",adv);set($("more"),"aria-label",adv?t("Свернуть"):t("Ещё"));if(state)render(state);};
 
 $("target").onpointerdown=()=>drag=true;window.addEventListener("pointerup",()=>drag=false);$("target").onpointercancel=()=>drag=false;
-$("target").oninput=e=>{let v=+e.target.value;pillar.style.setProperty("--v",v+"%");txt("targetTitle",(state&&state.mode==="voice"?"Приглушение: ":"Общий максимум: ")+v+"%");post("amount",{value:v});};
+$("target").oninput=e=>{let v=+e.target.value;pillar.style.setProperty("--v",v+"%");txt("targetTitle",(state&&state.mode==="voice"?t("Приглушение: "):t("Общий максимум: "))+v+"%");post("amount",{value:v});};
 
-$("threshold").oninput=e=>{let v=+e.target.value;txt("thresholdText",v+" дБ");post("threshold",{value:v});};
+$("threshold").oninput=e=>{let v=+e.target.value;txt("thresholdText",v+t(" дБ"));post("threshold",{value:v});};
 $("device").onchange=e=>post("device",{value:+e.target.value});$("profile").onchange=e=>post("profile",{value:+e.target.value});
 
 
@@ -1116,10 +1257,10 @@ function enqueueTourPosition(){
 }
 function showTourStep(){
   const s=tourSteps[tourStep];
-  txt("tourCount","Шаг "+(tourStep+1)+" из "+tourSteps.length);
-  txt("tourHeading",s.head);txt("tourText",s.body);
+  txt("tourCount",t("Шаг ")+(tourStep+1)+t(" из ")+tourSteps.length);
+  txt("tourHeading",t(s.head));txt("tourText",t(s.body));
   $("tourBack").hidden=tourStep===0;
-  txt("tourNext",tourStep===tourSteps.length-1?"Готово":"Дальше");
+  txt("tourNext",tourStep===tourSteps.length-1?t("Готово"):t("Дальше"));
   const target=findTourTarget();
   if(target)target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"auto"});
   placeTour();
@@ -1186,6 +1327,7 @@ pet.addEventListener("click",()=>{
      transition.ready.catch(()=>{});
    }else{render(p);syncTour(p);}
  }
+ $("languageToggle").onclick=()=>post("language",{value:language==="en"?"ru":"en"});
  if(bridge){let painted=false;document.documentElement.classList.add("qm-boot");bridge.addEventListener("message",e=>{const p=e.data;if(!p)return;if(p.startup){document.documentElement.classList.replace("qm-boot","qm-open");return;}if(Array.isArray(p.apps)){receiveSnapshot(p);if(!painted){painted=true;post("painted");}}});post("ready");}
 </script><template id="chromeMark"><svg viewBox="0 0 100 100" width="23" height="23" class="chrome-mark" aria-hidden="true" focusable="false">
 <circle cx="50" cy="50" r="48" fill="#34a853"/>

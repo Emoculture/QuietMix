@@ -287,20 +287,80 @@ namespace QuietMix {
       return new {active,phase=previewCheck==0?"listening":previewCheck==1?"speech":previewCheck==2?"returning":previewCheck==3?"done":"",
         db=previewCheck==1?-24:-62,remaining=previewCheck==1?25:previewCheck==2?76:100,seconds=active?8:0};
     }
+    string Ui(string ru,string en){return prefs.English?en:ru;}
+    static readonly Dictionary<string,string> EnglishUi=new Dictionary<string,string>(StringComparer.Ordinal){
+      {"По умолчанию в Windows","Windows default"},
+      {"Микрофон Windows","Windows microphone"},
+      {"Голос активен. Выбранные приложения приглушены.","Speech detected. Selected apps are ducked."},
+      {"Готов к запуску","Ready to start"},
+      {"Автолимит включён. Микрофон не используется.","Auto-limit is on. The microphone is not in use."},
+      {"Включить","Start"},
+      {"Продолжить","Resume"},
+      {"Пауза","Pause"},
+      {"Ctrl + Alt + F9 · Пауза / Продолжить","Ctrl + Alt + F9 · Pause / Resume"},
+      {"Порог можно выставить вручную.","Set the threshold manually if needed."},
+      {"Выключено. Микрофон не используется.","Off. The microphone is not in use."},
+      {"Пауза. Обычная громкость восстановлена.","Paused. Original volume restored."},
+      {"Режим изменён. Нажми «Включить».","Mode changed. Select Start."},
+      {"Нажми «Включить», чтобы применить лимит.","Select Start to apply the cap."},
+      {"Микшер остановлен.","Mixer stopped."},
+      {"Не удалось сохранить тему.","Could not save the theme."},
+      {"Нет доступа к настройкам.","Cannot access settings."},
+      {"Не удалось прочитать настройки.","Could not read settings."},
+      {"Настройки не сохранились.","Could not save settings."},
+      {"Нет доступа для сохранения настроек.","No permission to save settings."},
+      {"Не удалось прочитать профиль.","Could not read the profile."},
+      {"Нет доступа к профилю.","Cannot access the profile."},
+      {"Сначала сними паузу.","Resume the mixer first."},
+      {"Автопорог: проверь микрофон.","Auto threshold: check your microphone."},
+      {"1 / 2   Помолчи пару секунд","1 / 2   Stay quiet for a moment"},
+      {"2 / 2   Говори обычным голосом","2 / 2   Speak normally"},
+      {"Не различил голос и фон. Попробуй ещё раз.","Could not distinguish your voice from background noise. Try again."},
+      {"Автопорог отменён.","Auto threshold canceled."},
+      {"Автопорог остановлен.","Auto threshold stopped."},
+      {"Сначала отметь нужные приложения тумблерами.","Use the switches to select the apps first."},
+      {"Пока нет приложений со звуком. Запусти музыку или видео.","No apps are playing audio yet. Play music or a video."},
+      {"Нет сигнала от устройства. Микрофон выключен, громкость восстановлена.","No microphone signal. Capture stopped and volume restored."},
+      {"Для выбранных приложений приглушение не задано.","No ducking amount is set for the selected apps."},
+      {"Жду звук в выбранных приложениях.","Waiting for audio from the selected apps."},
+      {"Долго слышу сигнал. Если ты молчишь, запусти «Автопорог».","The signal has stayed active. If you are quiet, run Auto threshold."},
+      {"Слышу голос. Выбранные приложения тише.","Speech detected. Selected apps are ducked."},
+      {"Возвращаю громкость.","Restoring volume."},
+      {"Включено. Жду голос.","On. Waiting for speech."},
+      {"Проводник","File Explorer"},
+      {"Блокнот","Notepad"},
+      {"Музыка","Music"},
+      {"Медиаплеер Windows","Windows Media Player"},
+      {"Яндекс Браузер","Yandex Browser"},
+      {"Яндекс Музыка","Yandex Music"},
+    };
+    string WebText(string text){
+      if(!prefs.English||String.IsNullOrEmpty(text))return text;
+      string translated;
+      if(EnglishUi.TryGetValue(text,out translated))return translated;
+      if(text.StartsWith("Порог настроен: ",StringComparison.Ordinal))
+        return "Threshold set: "+text.Substring("Порог настроен: ".Length).Replace(" дБ"," dB");
+      if(text.StartsWith("Не вижу аудиосеансы Windows: ",StringComparison.Ordinal))
+        return "Cannot read Windows audio sessions: "+text.Substring("Не вижу аудиосеансы Windows: ".Length);
+      return text.Replace("ПАУЗА / ПРОДОЛЖИТЬ","PAUSE / RESUME")
+        .Replace("БЕЗ ЗАПИСИ ЗВУКА","NO AUDIO RECORDING")
+        .Replace("ПАУЗА ДОСТУПНА ИЗ ТРЕЯ","PAUSE AVAILABLE FROM TRAY");
+    }
+
     object WebSnapshot(){
       if(shotPath!=null)return DemoSnapshot(webTest=="voice");
       RefreshAppIcons();var cards=SourceCards(routed);
       var all=new HashSet<string>(cards,StringComparer.OrdinalIgnoreCase);
       var ordered=cards.Where(prefs.Pinned.Contains).Concat(Theme.View.Order.Where(all.Contains)).Concat(cards).Distinct(StringComparer.OrdinalIgnoreCase);
       return new {
-        mode=capMode?"cap":"voice", micCheck=CheckSnapshot(), tourSeen=prefs.TourSeen, peakGuard=prefs.PeakGuardEnabled, value=capMode?cap.Value:amount.Value, threshold=threshold.Value, meter=meter.Value,
+        mode=capMode?"cap":"voice", language=prefs.English?"en":"ru", micCheck=CheckSnapshot(), tourSeen=prefs.TourSeen, peakGuard=prefs.PeakGuardEnabled, value=capMode?cap.Value:amount.Value, threshold=threshold.Value, meter=meter.Value,
         readout=mic==null?"—":Math.Round(meter.Value*.65-65).ToString().Replace("-","−"),
         talking=mic!=null&&gate.Speech, running=capMode?capRunning:mic!=null,
-        calInfo=calInfo.Text,status=state.Text,action=toggle.Text,shortcut=keyInfo.Text,
-        devices=input.Items.Cast<object>().Select(x=>x.ToString()).ToArray(),device=input.SelectedIndex,profile=activeProfile,
+        calInfo=WebText(calInfo.Text),status=WebText(state.Text),action=WebText(toggle.Text),shortcut=WebText(keyInfo.Text),
+        devices=input.Items.Cast<object>().Select(x=>WebText(x.ToString())).ToArray(),device=input.SelectedIndex,profile=activeProfile,
         glass=Theme.View.Glass,glow=Theme.View.Glow,grid=Theme.View.Grid,pet=Theme.View.Pet,ring=Theme.View.Ring,
         theme=Appearance.Names[Theme.View.Kind],dark=Theme.Lum(Theme.Panel)<.22,colors=WebColors(),logo=BrandData(),
-        apps=ordered.Select(k=>new{ id=k,name=RouteCard.Display(k)[0],icon=SourceIcon(k),volume=outputs.WebLevel(k),
+        apps=ordered.Select(k=>new{ id=k,name=WebText(RouteCard.Display(k)[0]),icon=SourceIcon(k),volume=outputs.WebLevel(k),
           rule=capMode?CapFor(k):routePrefs.Custom.ContainsKey(k)?routePrefs.Custom[k]:-1,
           pinned=prefs.Pinned.Contains(k),excluded=prefs.Excluded.Contains(k),peak=prefs.PeakApps.Contains(k),on=capMode?!prefs.Excluded.Contains(k):VoiceTarget(k)}).ToArray()
       };
@@ -314,12 +374,12 @@ namespace QuietMix {
     object DemoSnapshot(bool voice){
       var more=webDemoMany?new[]{"Музыка","Firefox","Spotify","Telegram","VLC","Discord"}:new string[0];
       return new {
-        mode=voice?"voice":"cap",micCheck=DemoCheckSnapshot(),tourSeen=demoTourSeen,peakGuard=!voice,value=voice?75:65,threshold=-38,meter=64,talking=voice,running=true,readout="−23",
-        calInfo="Порог настроен: −38 дБ",status=voice?"Голос активен. Выбранные приложения приглушены.":"Автолимит включён. Микрофон не используется.",
-        action="Пауза",shortcut="Ctrl + Alt + F9 · Пауза / Продолжить",devices=new[]{"Микрофон Windows"},device=0,profile=1,
+        mode=voice?"voice":"cap",language=prefs.English?"en":"ru",micCheck=DemoCheckSnapshot(),tourSeen=demoTourSeen,peakGuard=!voice,value=voice?75:65,threshold=-38,meter=64,talking=voice,running=true,readout="−23",
+        calInfo=WebText("Порог настроен: −38 дБ"),status=WebText(voice?"Голос активен. Выбранные приложения приглушены.":"Автолимит включён. Микрофон не используется."),
+        action=WebText("Пауза"),shortcut=WebText("Ctrl + Alt + F9 · Пауза / Продолжить"),devices=new[]{WebText("Микрофон Windows")},device=0,profile=1,
         glass=true,glow=true,grid=true,pet=true,ring=0,theme=Appearance.Names[Theme.View.Kind],dark=Theme.Lum(Theme.Panel)<.22,colors=WebColors(),logo=BrandData(),
-        apps=new[]{new{id="edge",name="Microsoft Edge",icon=DemoIconCache("edge"),volume=40,rule=40,on=true,pinned=true,excluded=false,peak=false},new{id="explorer",name="Проводник",icon=DemoIconCache("explorer"),volume=65,rule=65,on=true,pinned=false,excluded=false,peak=false},
-          new{id="chrome",name="Google Chrome",icon="",volume=60,rule=65,on=true,pinned=false,excluded=false,peak=true},new{id="notepad",name="Блокнот",icon=DemoIconCache("notepad"),volume=72,rule=100,on=false,pinned=false,excluded=true,peak=false}}.Concat(more.Select((name,i)=>new{id="demo-"+i,name=name,icon="",volume=32+i*6,rule=65,on=i%2==0,pinned=false,excluded=false,peak=false})).ToArray()
+        apps=new[]{new{id="edge",name="Microsoft Edge",icon=DemoIconCache("edge"),volume=40,rule=40,on=true,pinned=true,excluded=false,peak=false},new{id="explorer",name=WebText("Проводник"),icon=DemoIconCache("explorer"),volume=65,rule=65,on=true,pinned=false,excluded=false,peak=false},
+          new{id="chrome",name="Google Chrome",icon="",volume=60,rule=65,on=true,pinned=false,excluded=false,peak=true},new{id="notepad",name=WebText("Блокнот"),icon=DemoIconCache("notepad"),volume=72,rule=100,on=false,pinned=false,excluded=true,peak=false}}.Concat(more.Select((name,i)=>new{id="demo-"+i,name=WebText(name),icon="",volume=32+i*6,rule=65,on=i%2==0,pinned=false,excluded=false,peak=false})).ToArray()
       };
     }
     void SendWeb(){
@@ -368,6 +428,15 @@ namespace QuietMix {
           SendWeb();return;
         }
         if(shotPath!=null&&cmd=="testTour"){demoTourSeen=false;SendWeb();return;}
+        if(cmd=="language"){
+          string lang=Str(msg,"value");
+          if((lang=="en"||lang=="ru")&&prefs.English!=(lang=="en")){
+            prefs.English=lang=="en";
+            if(shotPath==null)SaveSoon();
+            SendWeb();
+          }
+          return;
+        }
         if(cmd=="theme"){ToggleAppearance(shotPath==null&&!testMode);SendWeb();return;}
       }
       if(shotPath!=null&&cmd=="micCheckStart"){if(webTest=="voice")previewCheck=0;SendWeb();return;}
