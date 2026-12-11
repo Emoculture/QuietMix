@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>QuietMix alignment test</title>
+<style>body{margin:0;background:#111827;color:#fff;font:14px system-ui}pre{padding:10px;white-space:pre-wrap}iframe{display:block;border:0;margin:0 0 8px}</style>
+<pre id="result">RUNNING</pre><div id="examples"></div>
+<script>
+const cases=[{w:320,q:'voice&many'},{w:390,q:'voice&many&en&light'},{w:500,q:'voice&many'},{w:701,q:'voice&many'},{w:800,q:'voice&many'},{w:1024,q:'voice&many&en'},{w:1366,q:'voice&many&light'},{w:320,q:'light'},{w:390,q:'en'},{w:820,q:'light'},{w:1366,q:'light'}];
+const frames=cases.map(({w,q})=>{
+ const f=document.createElement('iframe');f.width=w;f.height='900';f.title=w+' '+q;f.src='./index.html?'+q;document.querySelector('#examples').append(f);return f;
+});
+function verify(){
+ const errors=[];
+ let ready=0;
+ for(const f of frames){
+   const d=f.contentDocument,w=Number(f.width);
+   if(!d?.querySelector('#sourceMatrix .card')||!d.getElementById('qmUpdateButton')||d.documentElement.classList.contains('qm-boot'))continue;
+   ready++;
+   const r=e=>e.getBoundingClientRect(), near=(a,b,t=2)=>Math.abs(a-b)<=t;
+   const by=s=>d.querySelector(s), center=a=>a.y+a.height/2;
+   const report=(ok,what)=>{if(!ok)errors.push(w+': '+what);};
+   report(d.documentElement.scrollWidth<=d.documentElement.clientWidth+1,'horizontal overflow');
+   let vol=r(by('.volumeTile .volPillar')),readout=r(by('.volumeTile .sphere')),tile=r(by('.volumeTile')),pre=r(by('.volumeTile .presets'));
+   report(readout.left>vol.right&&readout.left-vol.right<=31&&readout.right<=tile.right,'main reading not next to slider');
+   report(near(pre.left,vol.left)&&pre.right<=tile.right,'main slider and presets not aligned');
+   if(by('#app').classList.contains('voiceMode')){
+     const box=r(by('.thresholdBox')),lbl=r(by('.thresholdLabel')),input=r(by('#threshold')),out=r(by('#thresholdText')),deck=r(by('.voiceDeckGlass'));
+     report([input,out].every(a=>near(center(lbl),center(a)))&&lbl.right<=input.left&&input.right<=out.left&&out.right<=box.right,'threshold label, slider and dB overlap or not centered');
+     report(box.left>=deck.left&&box.right<=deck.right,'threshold exceeds the deck');
+     const scroll=r(by('#sourceMatrix'));
+     for(const card of Array.from(d.querySelectorAll('#sourceMatrix .card')).slice(0,4)){
+       const vol=r(card.querySelector('.vol')),meter=r(card.querySelector('.meter')),name=r(card.querySelector('.title')),pin=r(card.querySelector('.pinAction')),sw=r(card.querySelector('.switch'));
+       report(vol.right<=meter.left+1&&meter.right<=pin.left+1,'volume/meter/actions overlap');
+       report(near(center(meter),center(vol),3),'volume and meter not aligned');
+       if(w<=500)report(vol.left<sw.left&&name.right<=sw.left,'compact name and volume arrangement');
+       report(r(card).right<=scroll.right,'source card exceeds scroll area');
+     }
+   }else report(!r(by('#voiceInputs')).width,'voice settings leaked into cap mode');
+ }
+ if(ready===frames.length){
+    const target=document.getElementById('result');
+    target.textContent=(errors.length?'FAIL\n'+errors.join('\n'):'PASS '+ready+' widths and modes: no horizontal overflow; threshold, volume, meter and actions aligned.');
+    target.dataset.status=errors.length?'fail':'pass';
+ }else setTimeout(verify,220);
+}
+setTimeout(verify,300);
+</script>

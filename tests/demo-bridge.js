@@ -3,7 +3,12 @@
   const apps=[['chrome','Google Chrome',46,65,true,false,false,true],['music','Spotify',64,65,true,false,false,false],['discord','Discord',35,85,false,true,false,false],['edge','Microsoft Edge',27,40,true,false,true,false],['vlc','VLC',55,65,true,false,false,false],['steam','Steam',22,40,true,false,false,false],['firefox','Firefox',46,50,true,false,false,false],['notepad','Блокнот',73,85,false,false,true,false],['telegram','Telegram',32,65,false,false,false,true],['player','Медиаплеер',20,100,true,false,false,false]];
   const state={mode:'cap',language:'ru',tourSeen:true,peakGuard:true,value:65,threshold:-38,meter:64,talking:false,running:true,readout:'−23',calInfo:'Порог настроен: −38 дБ',status:'Автолимит включён. Микрофон не используется.',action:'Пауза',shortcut:'Ctrl + Alt + F9 · Пауза / Продолжить',devices:['Микрофон Windows','USB Microphone'],device:0,profile:1,glass:true,glow:true,grid:true,pet:true,ring:0,dark:true,logo:window.__qmDemoIcon,apps:apps.slice(0,4).map(record)};
   function record([id,name,volume,rule,on,pinned,excluded,peak]){return {id,name,volume,rule,on,pinned,excluded,peak,icon:''};}
-  state.updater={phase:"idle",current:"1.0.2-preview.2",next:"",notes:"",auto:true};
+  const q=new URLSearchParams(location.search);
+  if(q.has('voice')){state.mode='voice';state.value=75;state.talking=true;}
+  if(q.has('many'))state.apps=apps.map(record);
+  if(q.has('light'))state.dark=false;
+  if(q.has('en'))state.language='en';
+  state.updater={phase:"idle",current:"1.0.2-preview.3",next:"",notes:"",auto:true};
   state.behavior={filter:true,smooth:false,mods:0,key:120,keys:[{value:120,label:"F9"},{value:121,label:"F10"}]};
   function publish(){
     state.status=state.mode==="voice"?"Голос активен. Выбранные приложения приглушены.":"Автолимит включён. Микрофон не используется.";

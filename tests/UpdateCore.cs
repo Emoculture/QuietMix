@@ -20,7 +20,7 @@ internal static class UpdateCoreTest {
     }
   }
   static void Main(string[] args){
-    const string installed="1.0.2-preview.2";
+    const string installed=QuietUpdate.Current;
     Assert(QuietUpdate.IsNewer(installed,"1.0.2"),"stable replaces preview at same numeric version");
     Assert(!QuietUpdate.IsNewer("1.0.2","1.0.2"),"stable equality");
     Assert(!QuietUpdate.IsNewer(installed,"1.0.1"),"downgrade");

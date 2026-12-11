@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const file = p => new URL(p, root);
 const get = p => fs.readFileSync(file(p), 'utf8');
-const css = get('ui/liquid.css');
+const css = get('ui/liquid.css')+'\n'+get('ui/alignment.css');
 const engine = stripTypeScriptTypes(get('ui/vendor/engine.ts'),{mode:'transform'}).replace(/^export /gm,'');
 const adapter = get('ui/liquid-adapter.js');
 const dialogs = get('ui/dialogs.js');

@@ -1,0 +1,131 @@
+/* A source has one predictable grid in each density. Controls do not change slots with the mode. */
+#app .sourceBoard{container: audio-sources / inline-size}
+#app .volumeTile{
+  grid-template-columns:clamp(64px,9vw,122px) minmax(0,1fr);
+  column-gap:clamp(14px,2vw,27px);
+  align-items:stretch;
+}
+#app .volumeTile .volPillar{width:100%;max-width:none;min-width:0;justify-self:start}
+#app .volumeTile .mid{justify-content:flex-start;align-items:center;min-width:0;overflow:hidden;padding-inline:0 2px}
+#app .volumeTile .sphere{display:grid;justify-items:start;gap:3px;min-width:0;max-width:100%;text-align:left}
+#app .volumeTile .sphere .cap,#app .volumeTile .sphere .hint{white-space:normal;line-height:1.28;margin:0}
+#app .volumeTile .sphere .num{font-variant-numeric:tabular-nums;line-height:1.04;margin:0;letter-spacing:-.07em}
+#app .volumeTile .presets{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app .volumeTile .presets button{display:grid;place-items:center;white-space:nowrap;line-height:1.15;min-height:31px}
+
+#app .matrix .card{min-width:0}
+#app .matrix[data-layout=tiles] .card .row{
+  display:grid;grid-template-columns:28px minmax(0,1fr) 40px;
+  min-width:0;align-items:center;gap:7px;
+}
+#app .matrix .card .title{
+  display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#app .matrix[data-layout=tiles] .card .level{
+  display:grid;grid-template-columns:minmax(8px,1fr) repeat(3,22px) 40px;align-items:center;gap:4px;
+}
+#app .matrix[data-layout=tiles] .meter{grid-column:1;min-width:0}
+#app .matrix[data-layout=tiles] .pinAction{grid-column:2}
+#app .matrix[data-layout=tiles] .safeAction{grid-column:3}
+#app .matrix[data-layout=tiles] .peakAction{grid-column:4}
+#app .matrix[data-layout=tiles] .per{grid-column:5;min-width:0}
+#app .matrix .card .icon{width:28px;height:28px}
+#app .matrix .card .icon img{width:21px;height:21px}
+#app .matrix .card .switch{justify-self:end}
+#app .matrix .card .per{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%;font-variant-numeric:tabular-nums}
+#app .matrix[data-layout=list] .card{
+  grid-template-columns:28px minmax(0,1.05fr) 63px minmax(24px,1fr) 40px repeat(3,23px) 67px;
+  grid-template-rows:minmax(0,1fr);grid-auto-rows:0;
+  align-items:center;column-gap:7px;min-width:0;
+}
+#app .matrix[data-layout=list] .card .row,#app .matrix[data-layout=list] .card .level{display:contents}
+#app .matrix[data-layout=list] .card :is(.icon,.title,.switch,.vol,.meter,.pinAction,.safeAction,.peakAction,.per){grid-row:1}
+#app .matrix[data-layout=list] .card .icon{grid-column:1}
+#app .matrix[data-layout=list] .card .title{grid-column:2}
+#app .matrix[data-layout=list] .card .vol{grid-column:3;justify-self:start;align-items:flex-start;text-align:left;white-space:nowrap;gap:2px;min-width:0;padding:0;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#app .matrix[data-layout=list] .card .vol::before{font-size:9px;white-space:nowrap;color:var(--mute)}
+#app .matrix[data-layout=list] .card .meter{grid-column:4;display:block;width:100%;margin:0}
+#app .matrix[data-layout=list] .card .switch{grid-column:5}
+#app .matrix[data-layout=list] .card .pinAction{grid-column:6}
+#app .matrix[data-layout=list] .card .safeAction{grid-column:7}
+#app .matrix[data-layout=list] .card .peakAction{grid-column:8}
+#app .matrix[data-layout=list] .card .per{grid-column:9;width:100%;min-width:0;padding-inline:3px}
+#app .matrix .card .cardAction[hidden],#app .matrix .card .per[hidden]{display:none!important}
+
+#app.voiceMode .voiceDeckGlass{
+  grid-template-columns:minmax(155px,.64fr) minmax(0,2.4fr);
+  column-gap:14px;align-items:center;
+}
+#app.voiceMode .voiceDeckGlass>#entryTitle,#app.voiceMode .voiceDeckGlass>#entryDesc{margin-inline:0}
+#app.voiceMode .voiceDeckGlass>#voiceInputs{
+  grid-template-areas:"device profile threshold test";
+  grid-template-columns:minmax(125px,1.2fr) minmax(110px,.9fr) minmax(168px,1.2fr) max-content;
+  max-width:none;gap:7px;align-items:stretch;
+}
+#app .voiceDevice{grid-area:device}
+#app .voiceProfile{grid-area:profile}
+#app #micCheckOpen{
+  grid-area:test;min-width:0;min-height:43px;white-space:normal;overflow-wrap:normal;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 12px;line-height:1.2;
+}
+#app .thresholdBox{
+  grid-area:threshold;min-height:43px;min-width:0;
+  display:grid;grid-template-columns:max-content minmax(24px,1fr) 7ch;
+  align-items:center;gap:8px;white-space:nowrap;
+}
+#app .thresholdBox .thresholdLabel{font-size:11px;font-weight:650;color:var(--mute)}
+#app .thresholdBox .lgm-range-wrap{width:100%;min-width:0;height:26px}
+#app .thresholdBox #threshold{width:100%;min-width:0;height:26px;margin:0;display:block}
+#app .thresholdBox #thresholdText{
+  display:block;justify-self:end;min-width:0;font:650 11px/1.1 "Segoe UI",sans-serif;
+  color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;
+}
+#app #voiceInputs[hidden]{display:none!important}
+#app .voiceDeckGlass .voiceField{min-height:43px}
+#app .voiceDeckGlass .adv{row-gap:6px}
+#app .voiceFootGlass .footBtns .pill{white-space:nowrap}
+
+@media(max-width:1020px){
+  #app.voiceMode .voiceDeckGlass{grid-template-columns:minmax(0,1fr)}
+  #app.voiceMode .voiceDeckGlass>#voiceInputs{grid-column:1;grid-row:3;margin-top:8px}
+}
+@media(max-width:735px){
+  #app.voiceMode .voiceDeckGlass>#voiceInputs{
+    grid-template-areas:"device profile" "threshold test";
+    grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);
+  }
+  #app .volumeTile{grid-template-columns:clamp(56px,20vw,100px) minmax(0,1fr)}
+  #app .top .tools{gap:6px}
+}
+@media(max-width:465px){
+  #app.voiceMode .voiceDeckGlass>#voiceInputs{
+    grid-template-areas:"device profile" "threshold threshold" "test test";
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #app .voiceDeckGlass .voiceField:not(.thresholdBox){grid-template-columns:23px minmax(0,1fr) 10px;padding-inline:7px;gap:5px}
+  #app .voiceFieldIcon{width:23px;height:23px;border-radius:8px}
+}
+@container audio-sources (max-width: 482px){
+  #app .matrix[data-layout=list]{grid-auto-rows:68px}
+  #app .matrix[data-layout=list] .card{
+    grid-template-columns:26px minmax(14px,1fr) 45px minmax(14px,1fr) 37px repeat(3,19px) 57px;
+    grid-template-rows:25px 27px;gap:2px 4px;align-content:center;
+  }
+  #app .matrix[data-layout=list] .card .icon{grid-row:1;grid-column:1}
+  #app .matrix[data-layout=list] .card .title{grid-row:1;grid-column:2/8}
+  #app .matrix[data-layout=list] .card .switch{grid-row:1;grid-column:8/10}
+  #app .matrix[data-layout=list] .card .vol{grid-row:2;grid-column:1/4;align-self:center}
+  #app .matrix[data-layout=list] .card .meter{grid-row:2;grid-column:4/6}
+  #app .matrix[data-layout=list] .card .cardAction{grid-row:2;width:18px;height:21px;padding:1px}
+  #app .matrix[data-layout=list] .card .per{grid-row:2;min-height:26px}
+  #app .matrix[data-layout=tiles] .card .icon{width:23px;height:23px}
+  #app .matrix[data-layout=tiles] .card .row{grid-template-columns:23px minmax(0,1fr) 35px;gap:4px}
+  #app .matrix[data-layout=tiles] .card .switch{width:35px}
+  #app .matrix[data-layout=tiles] .card .level{grid-template-columns:minmax(4px,1fr) repeat(3,17px) 32px;gap:2px}
+  #app .matrix[data-layout=tiles] .card .cardAction{width:17px;height:21px;padding:1px}
+  #app .matrix[data-layout=tiles] .card .per{padding-inline:1px}
+}
+@container audio-sources (max-width: 335px){
+  #app .matrix[data-layout=tiles]{grid-template-columns:minmax(0,1fr)}
+  #app .matrix[data-layout=tiles] .card .level{grid-template-columns:minmax(8px,1fr) repeat(3,22px) 40px;gap:4px}
+}

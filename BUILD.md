@@ -43,3 +43,8 @@ The preview does not read or change system audio and is not included in the exec
 - A compatible stable release is tagged `vX.Y.Z`, has an asset named `QuietMix-Windows-x64.zip` with a GitHub-provided SHA-256 digest, and contains a single root `QuietMix.exe` with Windows x64 headers and product version `X.Y.Z`. When preparing such a release, update `QuietUpdate.Current`, `AssemblyFileVersion`, and the bundled current-version notes in `ui/updater.js`; regenerate the embedded HTML. Prereleases and older versions are not offered.
 - Update preparation does not execute downloaded code. After size/hash/executable/version checks, a local helper waits for normal shutdown, swaps the binary atomically, retains `QuietMix.previous.exe`, and starts QuietMix again. If restart cannot be initiated, it attempts to restore the previous file. A regular writable app folder is required. The GitHub SHA-256 verifies that the file matches the release asset, not the identity of a code signer.
 - To test the release notification in the browser fixture, use `?update-demo=1` on the generated preview. This displays a simulated release, not a published GitHub asset.
+
+For a responsive alignment smoke test, render the browser fixture to `index.html`
+and serve `tests/alignment-fixture.html` beside it. The fixture checks that the
+main slider, threshold label/value and source rows stay within the window and align
+across mobile, compact and desktop widths without requiring Windows audio devices.
