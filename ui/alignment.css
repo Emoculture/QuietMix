@@ -129,3 +129,27 @@
   #app .matrix[data-layout=tiles]{grid-template-columns:minmax(0,1fr)}
   #app .matrix[data-layout=tiles] .card .level{grid-template-columns:minmax(8px,1fr) repeat(3,22px) 40px;gap:4px}
 }
+
+/* Keep the glass rail in a dedicated lane even with overlay scrollbars. */
+#sourceMatrix.qmGlassScroll{padding-right:calc(3px + var(--qm-scroll-reserve,0px))}
+#app .matrix[data-layout=tiles] .card .level{align-self:end;margin-top:0}
+#app .matrix[data-layout=tiles] .card .meter{display:block;width:100%;margin:0;align-self:center}
+#app .matrix[data-layout=tiles] .card .cardAction,#app .matrix[data-layout=tiles] .card .per{align-self:center;justify-self:center}
+#app .matrix .card .switch{align-self:center}
+#qmSettingsDialog .qm-range-field{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 4ch;align-items:center}
+#qmSettingsDialog .qm-range-field output{justify-self:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (forced-colors:active){#sourceMatrix.qmGlassScroll{padding-right:3px}}
+
+/* The compact tile gets an edit icon instead of an ellipsized label. */
+#app .matrix[data-layout=tiles] .card .per{display:grid;place-items:center;width:100%;height:26px;padding:0}
+#app .matrix[data-layout=tiles] .card .per svg{width:15px;height:15px;position:relative;z-index:2;pointer-events:none}
+
+/* Lock the heading and icon to the same grid line as the volume control. */
+#app .volumeTile .tileCaption,#app .sourceBoard .boardHead .tileCaption{
+ align-items:center;gap:8px;margin:0 0 6px;min-width:0;
+ font-size:clamp(16px,1.8vw,22px);line-height:24px;
+ text-shadow:none;filter:none;transform:none;
+}
+#app .volumeTile .tileCaption{grid-column:1/-1;justify-self:start}
+#app .volumeTile .tileCaption svg{display:block;width:20px;height:20px;align-self:center}
+#app .volumeTile .tileCaption span{display:block;min-width:0;line-height:24px}

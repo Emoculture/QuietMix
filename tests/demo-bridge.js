@@ -8,7 +8,7 @@
   if(q.has('many'))state.apps=apps.map(record);
   if(q.has('light'))state.dark=false;
   if(q.has('en'))state.language='en';
-  state.updater={phase:"idle",current:"1.0.2-preview.3",next:"",notes:"",auto:true};
+  state.updater={phase:"idle",current:"1.0.2",next:"",notes:"",auto:true};
   state.behavior={filter:true,smooth:false,mods:0,key:120,keys:[{value:120,label:"F9"},{value:121,label:"F10"}]};
   function publish(){
     state.status=state.mode==="voice"?"Голос активен. Выбранные приложения приглушены.":"Автолимит включён. Микрофон не используется.";

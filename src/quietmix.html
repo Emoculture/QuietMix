@@ -804,11 +804,6 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
 #app:not(.flat) .volPillar .volFill{background:linear-gradient(138deg,#d9fbff 0,#73c5ff 21%,#387ef2 65%,#687dfe);box-shadow:0 0 26px #64b6ff79,inset 0 2px 2px #effaffdf,inset 0 -10px 24px #223abd6a}
 #app:not(.flat) .volPillar svg{color:#12407f}
 #app.dark:not(.flat) .volPillar svg{color:#e4f4ff}
-#app:not(.flat) .matrix .switch:not(.lgm-ready)::after{
- background:radial-gradient(ellipse at 34% 20%,#fff,#d5ebffbd 41%,#99bafaaa 74%,#f0fcffff);
- border:1px solid #d5faff9d;box-shadow:inset 0 1px 2px #fff,0 2px 5px #0e254666
-}
-#app.dark:not(.flat) .matrix .switch:not(.lgm-ready)[aria-checked=true]{background:linear-gradient(120deg,#1c6183,#26778f)}
 #app:not(.flat) .lgm-range-wrap{width:clamp(72px,10vw,130px)}
 #app:not(.flat) .lgm-range-wrap input{width:100%;margin:0}
 @media(max-width:700px){
@@ -877,6 +872,104 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
 @keyframes qmNotificationPop{0%{opacity:0;transform:translate(16px,21px) scale(.81);filter:blur(7px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){#qmUpdateNotice:not([hidden]){animation:none}}
 #qmSettingsDialog .qm-settings-update-link{justify-self:start;margin-top:3px}
+
+/* The tour lives outside #app, so it needs the dark palette explicitly. */
+#app.dark ~ #tourDialog{
+  --ink:#fff;
+  --mute:#fff;
+  --panel:#151e30;
+  --bg:#0b1020;
+  --accent:#87aeff;
+  color:#fff;
+}
+#app.dark ~ #tourDialog #tourCard{background:linear-gradient(151deg,#212e48f5,#131b2cf5)}
+#app.dark ~ #tourDialog .tourButtons button{color:#fff}
+#app.dark ~ #tourDialog #tourNext{background:#2857cb}
+@media (forced-colors:active){
+ #app.dark ~ #tourDialog #tourCard{background:Canvas;color:CanvasText;--ink:CanvasText;--mute:CanvasText}
+ #app.dark ~ #tourDialog .tourButtons button{color:ButtonText;background:ButtonFace}
+}
+
+/* Paint control geometry separately from text so the lens does not duplicate glyphs. */
+#app .top .segment::before{background:linear-gradient(145deg,#fff,#e3f0ff);border:1px solid #fff9}
+#app.dark .top .segment::before{background:linear-gradient(145deg,#314b72,#18243b);border:1px solid #8ccaff8c}
+#app .top .segment button{text-shadow:none}
+#app.dark .top .segment button[aria-pressed=true]{color:#fff}
+#app .matrix .card .switch{
+  transform:none;width:min(38px,100%);height:22px;border:1px solid #72839a;
+  background:linear-gradient(180deg,#74839b,#536177);box-shadow:inset 0 1px 3px #14213855;
+}
+#app .matrix .card .switch[aria-checked=true]{border-color:#68b8ff;background:linear-gradient(180deg,#498df9,#135acb)}
+#app .matrix .card .switch::after{
+  width:16px;height:16px;left:2px;top:2px;opacity:1;border:0;
+  background:#fff;box-shadow:0 1px 3px #071a37a0;transform:none;
+  transition:left .31s cubic-bezier(.22,.74,.24,1),box-shadow .22s;
+}
+#app .matrix .card .switch[aria-checked=true]::after{left:calc(100% - 18px);transform:none}
+#app .matrix .card .switch:disabled{opacity:.68}
+#app .qm-custom-picker{position:relative}
+#app .qm-custom-picker select[hidden]{display:none}
+.qm-voice-value{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:700;color:var(--ink)}
+.qm-voice-trigger{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;border-radius:inherit;cursor:pointer}
+.qm-voice-trigger:disabled{cursor:default}
+.qm-custom-picker:has(.qm-voice-trigger:disabled) .qm-voice-value{opacity:.68}
+#qmVoiceMenu{
+  position:fixed;inset:auto;margin:0;padding:5px;border:1px solid #a9c5e9;border-radius:17px;
+  overflow:auto;overscroll-behavior:contain;color:#152239;background:linear-gradient(150deg,#fffefbfa,#dfecfff5);
+  backdrop-filter:blur(19px) saturate(1.3);box-shadow:inset 0 1px 1px #fff,0 13px 36px #07173252;
+}
+#qmVoiceMenu.dark{color:#fff;background:linear-gradient(150deg,#283951ed,#131e32f7);border-color:#6587b1;box-shadow:inset 0 1px 1px #d5eaff5c,0 13px 36px #0009}
+#qmVoiceMenu:popover-open{animation:qmVoiceSlide .36s cubic-bezier(.2,.74,.22,1) both;transform-origin:top}
+#qmVoiceMenu.rise:popover-open{--qm-menu-y:9px;transform-origin:bottom}
+@keyframes qmVoiceSlide{from{opacity:0;transform:translateY(var(--qm-menu-y,-9px)) scale(.97)}to{opacity:1;transform:none}}
+#qmVoiceMenu button{
+ display:block;width:100%;position:relative;min-height:34px;text-align:left;padding:7px 29px 7px 11px;
+ border:0;border-radius:11px;background:transparent;color:inherit;font:600 12px/1.3 "Segoe UI",sans-serif;
+ white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+}
+#qmVoiceMenu button[aria-selected=true]{background:#327ff02f}
+#qmVoiceMenu button:is(:hover,:focus-visible){background:#327ff04d;outline:none}
+#qmVoiceMenu button:focus-visible{box-shadow:inset 0 0 0 1px #7cb4fc}
+#qmVoiceMenu button[aria-selected=true]::after{content:"✓";position:absolute;right:11px;color:#2266c9}
+#qmVoiceMenu.dark button[aria-selected=true]::after{color:#a1c9ff}
+@media(prefers-reduced-motion:reduce){#qmVoiceMenu:popover-open{animation:none}#app .matrix .card .switch::after{transition:none}}
+@media(forced-colors:active){
+ #app .matrix .card .switch{background:ButtonFace;border-color:ButtonText}
+ #app .matrix .card .switch::after{background:ButtonText}
+ #app .matrix .card .switch[aria-checked=true]{background:Highlight;border-color:HighlightText}
+ #app .matrix .card .switch[aria-checked=true]::after{background:HighlightText}
+}
+
+/* Keep the actual checkbox, including keyboard and form behavior. */
+:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox]{
+  appearance:none;display:inline-grid;place-content:center;flex:none;
+  width:22px;height:22px;margin:0;border:1px solid #7998bf;border-radius:7px;
+  background:linear-gradient(145deg,#fff,#e3efff);box-shadow:inset 0 1px 1px #fff9,0 1px 4px #172a5e26;
+  cursor:pointer;transition:background .16s,border-color .16s;
+}
+:is(#qmSettingsDialog,#qmUpdateBox).dark input[type=checkbox]{background:linear-gradient(145deg,#344667,#1d2b45);border-color:#8baad1}
+:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox]:checked{
+  background:linear-gradient(145deg,#489afe,#1959c8);border-color:#75b9ff;
+}
+:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox]::before{
+  content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2px 2px;
+  transform:translateY(-1px) rotate(-45deg) scale(.5);opacity:0;
+  transition:transform .19s cubic-bezier(.2,.8,.25,1.3),opacity .15s;
+}
+:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox]:checked::before{opacity:1;transform:translateY(-1px) rotate(-45deg) scale(1)}
+:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox]:focus-visible{outline:2px solid #6dafff;outline-offset:3px}
+:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox]:disabled{opacity:.65;cursor:default}
+@media(prefers-reduced-motion:reduce){:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox],:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox]::before{transition:none}}
+@media(forced-colors:active){:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox]{appearance:auto}:is(#qmSettingsDialog,#qmUpdateBox) input[type=checkbox]::before{content:none}}
+
+#app .top .brand{gap:11px;min-width:0}
+#app .top .brand img{
+ width:43px;height:43px;border-radius:12px;
+ box-shadow:0 6px 16px #2468e448,0 0 0 1px #8abfff4a;
+}
+#app .top .qm-brand-copy{display:grid;align-content:center;gap:4px;min-width:0}
+#app .top .qm-brand-copy b{font-size:clamp(23px,3vw,31px);line-height:1;letter-spacing:-.043em;font-weight:745}
+#app .top .qm-brand-copy small{font-size:11px;line-height:1.15;font-weight:550;letter-spacing:.025em}
 
 /* A source has one predictable grid in each density. Controls do not change slots with the mode. */
 #app .sourceBoard{container: audio-sources / inline-size}
@@ -1009,6 +1102,30 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
   #app .matrix[data-layout=tiles]{grid-template-columns:minmax(0,1fr)}
   #app .matrix[data-layout=tiles] .card .level{grid-template-columns:minmax(8px,1fr) repeat(3,22px) 40px;gap:4px}
 }
+
+/* Keep the glass rail in a dedicated lane even with overlay scrollbars. */
+#sourceMatrix.qmGlassScroll{padding-right:calc(3px + var(--qm-scroll-reserve,0px))}
+#app .matrix[data-layout=tiles] .card .level{align-self:end;margin-top:0}
+#app .matrix[data-layout=tiles] .card .meter{display:block;width:100%;margin:0;align-self:center}
+#app .matrix[data-layout=tiles] .card .cardAction,#app .matrix[data-layout=tiles] .card .per{align-self:center;justify-self:center}
+#app .matrix .card .switch{align-self:center}
+#qmSettingsDialog .qm-range-field{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 4ch;align-items:center}
+#qmSettingsDialog .qm-range-field output{justify-self:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (forced-colors:active){#sourceMatrix.qmGlassScroll{padding-right:3px}}
+
+/* The compact tile gets an edit icon instead of an ellipsized label. */
+#app .matrix[data-layout=tiles] .card .per{display:grid;place-items:center;width:100%;height:26px;padding:0}
+#app .matrix[data-layout=tiles] .card .per svg{width:15px;height:15px;position:relative;z-index:2;pointer-events:none}
+
+/* Lock the heading and icon to the same grid line as the volume control. */
+#app .volumeTile .tileCaption,#app .sourceBoard .boardHead .tileCaption{
+ align-items:center;gap:8px;margin:0 0 6px;min-width:0;
+ font-size:clamp(16px,1.8vw,22px);line-height:24px;
+ text-shadow:none;filter:none;transform:none;
+}
+#app .volumeTile .tileCaption{grid-column:1/-1;justify-self:start}
+#app .volumeTile .tileCaption svg{display:block;width:20px;height:20px;align-self:center}
+#app .volumeTile .tileCaption span{display:block;min-width:0;line-height:24px}
 </style><!-- qm-liquid-style-end --></head>
 <body><svg aria-hidden="true" focusable="false" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
   <filter id="liquid-glass-filter" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
@@ -1030,7 +1147,7 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
     />
   </filter>
 </svg><main id="app" class="app">
-<header class="top"><div class="brand"><img id="brandIcon" alt="" width="53" height="53" hidden><div><small>ПУНКТ УПРАВЛЕНИЯ</small><b id="brandName">QuietMix</b></div></div><div class="tools"><div class="segment" data-ru-aria-label="Режим" aria-label="Режим"><button data-mode="cap" aria-pressed="true">Авто‑лимит</button><button data-mode="voice" aria-pressed="false">По голосу</button></div><button id="languageToggle" class="pill" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button><button id="themeToggle" class="pill themeToggle" type="button" data-cmd="theme" data-ru-title="Включить чёрную тему" title="Включить чёрную тему" data-ru-aria-label="Включить чёрную тему" aria-label="Включить чёрную тему"><svg class="themeMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg><svg class="themeSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></svg></button><button id="more" class="pill" type="button" aria-expanded="false" aria-controls="extraPanel" data-ru-aria-label="Ещё" aria-label="Ещё"><span class="moreText" aria-hidden="true"><span>Ещё</span><span>Свернуть</span></span><svg class="moreChevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="tourHelp" class="pill" type="button" data-ru-aria-label="Как пользоваться QuietMix" aria-label="Как пользоваться QuietMix" data-ru-title="Открыть короткий тур" title="Открыть короткий тур">?</button></div></header>
+<header class="top"><div class="brand"><img id="brandIcon" alt="" width="53" height="53" hidden><div class="qm-brand-copy"><b id="brandName">QuietMix</b><small>Микшер звука</small></div></div><div class="tools"><div class="segment" data-ru-aria-label="Режим" aria-label="Режим"><button data-mode="cap" aria-pressed="true">Авто‑лимит</button><button data-mode="voice" aria-pressed="false">По голосу</button></div><button id="languageToggle" class="pill" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button><button id="themeToggle" class="pill themeToggle" type="button" data-cmd="theme" data-ru-title="Включить чёрную тему" title="Включить чёрную тему" data-ru-aria-label="Включить чёрную тему" aria-label="Включить чёрную тему"><svg class="themeMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/></svg><svg class="themeSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/></svg></button><button id="more" class="pill" type="button" aria-expanded="false" aria-controls="extraPanel" data-ru-aria-label="Ещё" aria-label="Ещё"><span class="moreText" aria-hidden="true"><span>Ещё</span><span>Свернуть</span></span><svg class="moreChevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="tourHelp" class="pill" type="button" data-ru-aria-label="Как пользоваться QuietMix" aria-label="Как пользоваться QuietMix" data-ru-title="Открыть короткий тур" title="Открыть короткий тур">?</button></div></header>
 <section class="stage" data-ru-aria-label="Источники звука" aria-label="Источники звука"><div class="light"></div><div class="mat"></div>
 <svg class="ribbons" viewBox="0 0 1200 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="l1" x2="1" y2="1"><stop stop-color="#83bcff" stop-opacity=".75"/><stop offset="1" stop-color="#c5a5fb" stop-opacity=".71"/></linearGradient><linearGradient id="l2" x2="1" y2="1"><stop stop-color="#68d5db" stop-opacity=".54"/><stop offset="1" stop-color="#8f9cf5" stop-opacity=".55"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M -60 168 C260 -20 419 311 618 155 S890 19 1240 78 L1240 196 C944 104 820 145 666 236 S391 302 -60 264Z" fill="url(#l1)" filter="url(#blur)"/><path d="M -40 342 C260 455 370 176 628 282 S959 438 1240 315 L1240 423 C992 509 805 417 599 353 S252 514 -40 436Z" fill="url(#l2)" filter="url(#blur)"/></svg>
 <svg class="wires" viewBox="0 0 1200 480" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-width="2.1"><path id="w0" d="M343 147 C410 147 429 197 499 197" stroke="#279b78"/><path id="w1" d="M857 147 C790 147 771 197 701 197" stroke="#bf843d"/><path id="w2" d="M343 331 C410 331 429 281 499 281" stroke="#597ddd"/><path id="w3" d="M857 331 C790 331 771 281 701 281" stroke="#9e70ba"/></g></svg>
@@ -1070,7 +1187,7 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
 const $=x=>document.getElementById(x), bridge=window.chrome&&window.chrome.webview;
 
 const english=Object.freeze({
- "ПУНКТ УПРАВЛЕНИЯ": "CONTROL CENTER",
+ "Микшер звука": "Audio mixer",
  "Режим": "Mode",
  "Авто‑лимит": "Auto-limit",
  "По голосу": "Voice ducking",
@@ -1115,7 +1232,7 @@ const english=Object.freeze({
  "Приложения": "Apps",
  "0 источников": "0 sources",
  "Активные источники звука": "Active audio sources",
- "Процент на карточке задаёт отдельный лимит.": "The percentage on a card sets a per-app cap.",
+ "Карандаш или процент открывает отдельный лимит.": "Use the pencil or percentage to edit a per-app cap.",
  "Открепить": "Unpin",
  "Закрепить источник": "Pin source",
  "Снять исключение": "Remove exclusion",
@@ -1152,7 +1269,7 @@ const english=Object.freeze({
  "Лимит включён": "Volume cap is on",
  " дБ · порог": " dB threshold",
  "Захват голоса": "Voice capture",
- "Приложения появятся сами. Нажми процент на карточке, чтобы задать отдельный максимум.": "Apps appear automatically. Select a percentage on a card to set a separate cap.",
+ "Приложения появятся сами. Нажми карандаш или процент, чтобы задать отдельный максимум.": "Apps appear automatically. Use the pencil or percentage to set a separate cap.",
  "Защита от всплесков · ": "Spike protection · ",
  "вкл.": "on",
  "выкл.": "off",
@@ -1220,7 +1337,7 @@ const pillar=element("div","volPillar");pillar.append(element("div","volFill"));
 const boardHead=element("div","boardHead"), boardTitle=element("div","tileCaption"), sourceCount=element("div","sourceCount");
 boardTitle.textContent=t("Приложения");sourceCount.textContent=t("0 источников");boardHead.append(boardTitle,sourceCount);
 const matrix=element("div","matrix");matrix.id="sourceMatrix";matrix.dataset.variant="tabs";matrix.setAttribute("role","region");matrix.setAttribute("aria-label",t("Активные источники звука"));
-const boardFoot=element("div","boardFoot"), guide=element("p","guide");guide.textContent=t("Процент на карточке задаёт отдельный лимит.");boardFoot.append($("empty"),guide);
+const boardFoot=element("div","boardFoot"), guide=element("p","guide");guide.textContent=t("Карандаш или процент открывает отдельный лимит.");boardFoot.append($("empty"),guide);
 const scrollGlass=element("span","qmScrollGlass"),scrollThumb=element("span","qmScrollThumb"),scrollShine=element("span","qmScrollShine");
 
 scrollGlass.hidden=true;scrollGlass.setAttribute("aria-hidden","true");
@@ -1290,7 +1407,13 @@ function paintCard(a,e){const icon=e.querySelector(".icon");if(a.icon){let im=ic
  const peak=e.querySelector(".peakAction");peak.hidden=state.mode!=="cap"||!state.peakGuard;peak.disabled=!!a.excluded;set(peak,"aria-pressed",!!a.peak&&!a.excluded);peak.title=a.excluded?t("Защита недоступна: источник исключён"):a.peak?t("Выключить защиту от всплесков"):t("Включить защиту от всплесков");set(peak,"aria-label",peak.title+": "+a.name);
  let sw=e.querySelector(".switch");sw.disabled=state.mode==="voice"&&!!a.excluded;set(sw,"aria-checked",a.on);set(sw,"aria-label",t("Управлять звуком: ")+a.name);
  const volumeNode=e.querySelector(".vol");volumeNode.dataset.caption=t("Громкость");volumeNode.textContent=a.volume<0?"—":a.volume+"%";e.querySelector(".meter i").style.width=Math.max(0,a.volume)+"%";
- let per=e.querySelector(".per");per.disabled=!!a.excluded;per.dataset.caption=state.mode==="cap"?t("Лимит"):t("Приглушение");per.textContent=a.rule<0?(matrix.dataset.layout==="list"?state.value+"%":t("Общий")):a.rule+"%";set(per,"aria-label",t("Настройка громкости: ")+a.name);}
+ let per=e.querySelector(".per");per.disabled=!!a.excluded;per.dataset.caption=state.mode==="cap"?t("Лимит"):t("Приглушение");
+ const ruleValue=(a.rule<0?state.value:a.rule)+"%", ruleLabel=t("Настройка громкости: ")+a.name;
+ set(per,"aria-label",ruleLabel);set(per,"title",ruleLabel+" · "+per.dataset.caption+" "+ruleValue);
+ if(matrix.dataset.layout==="tiles"){
+  if(!per.firstElementChild)per.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6.5l4 4M4 20l4.8-1 10.1-10.1a2.8 2.8 0 0 0-4-4L4.8 15 4 20z"/></svg>';
+ }else if(per.firstElementChild||per.textContent!==ruleValue)per.textContent=ruleValue;
+}
 
 let layoutGhost=null;
 const cardMotion=(node,frames,length,delay=0,keeper=false)=>{
@@ -1316,6 +1439,9 @@ const meterMotion=(card,delay)=>{
 let scrollFx=[],scrollDrain=null;
 function updateGlassScroll(replay=false){
  // Animation transforms can temporarily inflate scrollHeight. Measure the settled grid instead.
+ const nativeGutter=matrix.offsetWidth-matrix.clientWidth;
+ const reserve=Math.max(0,12-nativeGutter)+"px";
+ if(matrix.style.getPropertyValue("--qm-scroll-reserve")!==reserve)matrix.style.setProperty("--qm-scroll-reserve",reserve);
  const h=matrix.clientHeight,last=matrix.lastElementChild;
  const settled=last?last.offsetTop+last.offsetHeight+(parseFloat(getComputedStyle(matrix).paddingBottom)||0):0;
  const range=Math.max(0,settled-h),visible=h>0&&range>1,wasVisible=!scrollGlass.hidden;
@@ -1461,7 +1587,7 @@ function render(s){const opticsChanged=state?.value!==s.value||state?.threshold!
  if(document.activeElement!==$("threshold"))$("threshold").value=s.threshold;txt("thresholdText",s.threshold+t(" дБ"));
  $("cat").classList.toggle("asleep",!s.talking);$("cat").classList.toggle("awake",s.talking);
  txt("entryTitle",isCap?t("Источники звука"):t("Захват голоса"));
- txt("entryDesc",isCap?t("Приложения появятся сами. Нажми процент на карточке, чтобы задать отдельный максимум."):s.calInfo);
+ txt("entryDesc",isCap?t("Приложения появятся сами. Нажми карандаш или процент, чтобы задать отдельный максимум."):s.calInfo);
  $("peakToggle").hidden=!isCap;$("peakNote").hidden=!isCap;set($("peakToggle"),"aria-checked",!!s.peakGuard);txt("peakToggle",t("Защита от всплесков · ")+(s.peakGuard?t("вкл."):t("выкл.")));$("voiceInputs").hidden=isCap;for(let b of document.querySelectorAll(".voice"))b.hidden=isCap;
  let dev=$("device");let dk=JSON.stringify(s.devices);
  if(dev.dataset.snapshot!==dk){dev.replaceChildren(...s.devices.map((n,i)=>new Option(n,i)));dev.dataset.snapshot=dk;}
@@ -4669,7 +4795,7 @@ function qmUpdatePaint(u){
   installError:()=>qmCopy('Не удалось подготовить обновление. Текущая версия не заменена.','Could not prepare the update. The current version was not replaced.')
  }[u.phase];
  qmU('qmUpdateInfo').textContent=text?text():'';
- const summary=qmRenderRelease(available?u.notes:qmCopy('- Обе темы и элементы управления переведены на Liquid Glass.\n- Настройки звука и лимиты приложений открываются внутри QuietMix.\n- Добавлены проверка обновлений и список изменений.\n- Выровнены ползунки, подписи и колонки списка приложений.','- Liquid Glass controls and both themes.\n- Sound settings and application limits open inside QuietMix.\n- Update checks and release notes.\n- Sliders, labels and source list columns stay aligned.'),available);
+ const summary=qmRenderRelease(available?u.notes:qmCopy('- Обе темы и элементы управления переведены на Liquid Glass.\n- Настройки звука и лимиты приложений открываются внутри QuietMix.\n- Добавлены проверка обновлений и список изменений.\n- Выровнены ползунки, подписи и колонки списка приложений и полосы в стопке.','- Liquid Glass controls and both themes.\n- Sound settings and application limits open inside QuietMix.\n- Update checks and release notes.\n- Sliders, labels and source list columns and stacked controls stay aligned.'),available);
  if(available){
    qmU('qmUpdateHeadline').textContent=qmCopy('QuietMix ', 'QuietMix ')+u.next+' '+qmCopy('уже доступен','is available');
    qmU('qmUpdateSummary').textContent=summary;
@@ -4684,9 +4810,91 @@ window.qmOpenUpdates=qmShowUpdate;
 
 window.qmUpdatePaint(state?.updater);
 
+/* Keep the original selects as the audio bridge's source of truth. */
+function qmInstallVoiceMenus(){
+ if(typeof HTMLElement.prototype.showPopover!=="function")return;
+ const app=document.getElementById("app"),optionsPanel=document.getElementById("voiceInputs");
+ const menu=document.createElement("div");
+ menu.id="qmVoiceMenu";menu.setAttribute("popover","auto");menu.setAttribute("role","listbox");
+ document.body.append(menu);
+ let active=null;
+ const opened=()=>menu.matches(":popover-open");
+ const choices=()=>Array.from(menu.querySelectorAll("button"));
+ const close=(focus=false)=>{
+  const previous=active;
+  if(opened())menu.hidePopover();
+  active=null;
+  if(previous){previous.button.setAttribute("aria-expanded","false");if(focus)previous.button.focus();}
+ };
+ function position(){
+  if(!active)return;
+  const r=active.field.getBoundingClientRect(),width=Math.min(innerWidth-16,Math.max(r.width,active.select.id==="device"?270:164));
+  const below=innerHeight-r.bottom-15,above=r.top-15,up=below<170&&above>below;
+  menu.classList.toggle("rise",up);
+  menu.style.width=width+"px";
+  menu.style.left=Math.max(8,Math.min(r.left,innerWidth-width-8))+"px";
+  menu.style.maxHeight=Math.max(65,Math.min(290,up?above:below))+"px";
+  menu.style.top=up?"auto":(r.bottom+6)+"px";
+  menu.style.bottom=up?(innerHeight-r.top+6)+"px":"auto";
+ }
+ function open(item){
+  if(item.select.disabled||!item.select.options.length)return;
+  if(active===item&&opened()){close(true);return;}
+  if(opened())close();
+  active=item;
+  menu.classList.toggle("dark",app.classList.contains("dark"));
+  menu.setAttribute("aria-label",item.select.getAttribute("aria-label"));
+  menu.replaceChildren(...Array.from(item.select.options,opt=>{
+   const b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",String(opt.selected));b.textContent=opt.textContent;
+   b.onclick=()=>{
+    if(item.select.disabled||!Array.from(item.select.options).some(o=>o.value===opt.value)){close(true);return;}
+    item.select.value=opt.value;close(true);
+    item.select.dispatchEvent(new Event("change",{bubbles:true}));item.sync();
+   };
+   return b;
+  }));
+  position();
+  menu.showPopover();item.button.setAttribute("aria-expanded","true");
+  (menu.querySelector('[aria-selected="true"]')||choices()[0])?.focus();
+ }
+ for(const id of ["device","profile"]){
+  const select=document.getElementById(id),field=select.closest(".voiceField");
+  const button=document.createElement("button"),value=document.createElement("span");
+  button.type="button";button.className="qm-voice-trigger";button.setAttribute("aria-haspopup","listbox");
+  button.setAttribute("aria-controls",menu.id);button.setAttribute("aria-expanded","false");
+  value.className="qm-voice-value";select.after(value);field.append(button);field.classList.add("qm-custom-picker");
+  select.hidden=true;
+  const item={select,field,button,sync(){
+   const selected=select.selectedOptions[0]?.textContent||"—";
+   if(value.textContent!==selected)value.textContent=selected;
+   button.disabled=select.disabled||!select.options.length;
+   button.setAttribute("aria-label",select.getAttribute("aria-label")+": "+selected);
+   if(active===item&&(button.disabled||optionsPanel.hidden))close();
+  }};
+  button.onclick=()=>open(item);
+  button.onkeydown=e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();open(item);}};
+  const observer=new MutationObserver(item.sync);
+  observer.observe(select,{attributes:true,childList:true,subtree:true,characterData:true});
+  // Audio updates can change selectedIndex without changing the markup.
+  window.chrome?.webview?.addEventListener("message",item.sync);
+  item.sync();
+ }
+ menu.addEventListener("toggle",()=>{if(!opened()&&active)close();});
+ menu.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.preventDefault();close(true);return;}
+  if(e.key==="Tab"){close(true);return;}
+  const all=choices(),i=all.indexOf(document.activeElement);
+  const next={ArrowDown:(i+1)%all.length,ArrowUp:(i+all.length-1)%all.length,Home:0,End:all.length-1}[e.key];
+  if(next!==undefined){e.preventDefault();all[next]?.focus();}
+ });
+ addEventListener("resize",()=>{if(opened())position();});
+ addEventListener("scroll",e=>{if(opened()&&e.target!==menu)position();},true);
+}
+qmInstallVoiceMenus();
+
 /* QuietMix adapter: native inputs and the WebView2 bridge own interaction.
    The upstream engine owns drawing and spring integration only. */
-const qmSelector = '.top .segment,.pill,select,.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .switch,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox,[type=range]';
+const qmSelector = '.pill,select:not([hidden]),.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox,[type=range]';
 function qmInstallGlass() {
   const app = document.getElementById('app');
   const gpu = getGlassEngine();

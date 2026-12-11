@@ -20,6 +20,7 @@ namespace QuietMix {
     [STAThread] static void Main(string[] args){WebAssets.Register();MainCore(args);}
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     static void MainCore(string[] args) {
+      if(args.Length==1&&args[0]=="--restore-audio-on-exit"){VolumeRecovery.Run();return;}
       if(args.Length>0&&args[0]=="--quietmix-apply"){QuietUpdate.Apply(args);return;}
       if(args.Length>=2&&args[0]=="--quietmix-clean"){QuietUpdate.CleanAfterHelper(args[1]);UpdateInstallFailed=args.Contains("--quietmix-update-failed");}
       UseWeb=!args.Contains("--classic");
@@ -29,9 +30,10 @@ namespace QuietMix {
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
       bool first;
-      using(var exclusive=new System.Threading.Mutex(true,"Local\\QuietMix.SingleInstance",out first)) {
+      using(var exclusive=new System.Threading.Mutex(true,VolumeRecovery.InstanceMutex,out first)) {
         if(!first){MessageBox.Show("Тихий микшер уже запущен.","Тихий микшер");return;}
-        Application.Run(new Mixer());
+        try{using(var mixer=new Mixer())Application.Run(mixer);}
+        finally{VolumeRecovery.Finish();}
       }
     }
     static void WebPreview(string file) {
@@ -472,6 +474,95 @@ namespace QuietMix {
     public bool IsActive(){int state;return Control!=null&&Control.GetState(out state)>=0&&state==1;}
     public void Dispose(){Sound.Drop(Control);Control=null;Volume=null;meter=null;}
   }
+  // Windows retains session volume after a forced process stop. This companion
+  // only restores volumes QuietMix owned, and only after its private pipe closes.
+  static class VolumeRecovery {
+    internal const string InstanceMutex="Local\\QuietMix.SingleInstance";
+    static Process worker;
+    static StreamWriter pipe;
+    static readonly HashSet<string> tracked=new HashSet<string>(StringComparer.Ordinal);
+    static readonly Stopwatch retry=Stopwatch.StartNew();
+    static long retryAt;
+
+    static readonly CultureInfo Inv=CultureInfo.InvariantCulture;
+    static readonly Guid Context=Guid.NewGuid();
+    sealed class Entry {public float Base, Before, After;}
+    static bool Start(){
+      try{
+        var dir=Path.Combine(Path.GetDirectoryName(MixPrefs.DefaultPath),"AudioRecovery");
+        Directory.CreateDirectory(dir);
+        var source=Application.ExecutablePath;
+        var helper=Path.Combine(dir,"QuietMix.AudioRestore.exe");
+        // Refresh from this exact build, never execute a previously saved helper.
+        File.Copy(source,helper,true);
+        worker=Process.Start(new ProcessStartInfo(helper,"--restore-audio-on-exit"){
+          UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,RedirectStandardInput=true,
+          WorkingDirectory=dir
+        });
+        if(worker==null)return false;
+        pipe=worker.StandardInput;
+        return true;
+      }catch(IOException){}catch(UnauthorizedAccessException){}catch(System.ComponentModel.Win32Exception){}
+      Finish();return false;
+    }
+    static string Key(Session s){return Convert.ToBase64String(Encoding.UTF8.GetBytes(s.Key));}
+    static bool Send(string line){
+      try{pipe.WriteLine(line);pipe.Flush();return true;}catch(IOException){}catch(ObjectDisposedException){}
+      Finish();return false;
+    }
+    public static bool Record(Session s,float baseline,float before,float after){
+      if(pipe==null&&(retry.ElapsedMilliseconds<retryAt||!Start()))return false;
+      var key=Key(s);
+      if(!Send(key+" "+baseline.ToString("R",Inv)+" "+before.ToString("R",Inv)+" "+after.ToString("R",Inv)))return false;
+      tracked.Add(key);return true;
+    }
+    public static void Forget(Session s){
+      if(pipe==null||tracked.Count==0)return;
+      var key=Key(s);
+      if(tracked.Remove(key))Send(key);
+    }
+    public static void Finish(bool wait=false){
+      var input=pipe;pipe=null;
+      var p=worker;worker=null;
+      tracked.Clear();retryAt=retry.ElapsedMilliseconds+1200;
+      if(input!=null)try{input.Dispose();}catch(IOException){}
+      if(p!=null){if(wait)p.WaitForExit(4500);p.Dispose();}
+    }
+    static bool Value(string s,out float f){return float.TryParse(s,NumberStyles.Float,Inv,out f)&&f>=0&&f<=1;}
+    public static void Run(){
+      var owned=new Dictionary<string,Entry>(StringComparer.Ordinal);
+      string line;
+      while((line=Console.ReadLine())!=null){
+        if(line.Length>16384)continue;
+        var parts=line.Split(' ');
+        if(parts.Length==1){owned.Remove(parts[0]);continue;}
+        float b,c,n;
+        if(parts.Length==4&&Value(parts[1],out b)&&Value(parts[2],out c)&&Value(parts[3],out n)&&(owned.Count<4096||owned.ContainsKey(parts[0])))
+          owned[parts[0]]=new Entry{Base=b,Before=c,After=n};
+      }
+      if(owned.Count==0)return;
+      using(var mutex=new System.Threading.Mutex(false,InstanceMutex)){
+        bool acquired=false;
+        try{
+          try{acquired=mutex.WaitOne(1200);}catch(System.Threading.AbandonedMutexException){acquired=true;}
+          if(!acquired)return;
+          List<Session> sessions;
+          try{sessions=Sound.List();}catch(COMException){return;}
+          try{
+            foreach(var s in sessions)try{
+              Entry e;float now;
+              if(!owned.TryGetValue(Key(s),out e)||s.Volume.GetMasterVolume(out now)<0)continue;
+              const float near=.002f;
+              if(Math.Abs(now-e.Base)>near&&(Math.Abs(now-e.After)<=near||Math.Abs(now-e.Before)<=near)){
+                var ctx=Context;s.Volume.SetMasterVolume(e.Base,ref ctx);
+              }
+            }catch(COMException){}catch(InvalidComObjectException){}
+          }finally{foreach(var s in sessions)s.Dispose();}
+        }finally{if(acquired)mutex.ReleaseMutex();}
+      }
+    }
+  }
+
   static class Sound {
     static readonly Guid Context=Guid.NewGuid();
     public static void Drop(object o){if(o!=null && Marshal.IsComObject(o)) Marshal.ReleaseComObject(o);}
@@ -524,10 +615,15 @@ namespace QuietMix {
       float current;
       if(s.Volume.GetMasterVolume(out current)<0) return;
       var val=level.Target(current,factor,selected);
-      if(!val.HasValue) return;
+      if(!val.HasValue){if(!level.Owns)VolumeRecovery.Forget(s);return;}
       Guid id=Context;
       bool wasDucking=selected && factor<.999;
-      if(s.Volume.SetMasterVolume(Math.Max(0,Math.Min(1,val.Value)),ref id)>=0) level.Wrote(val.Value,wasDucking);
+      float next=Math.Max(0,Math.Min(1,val.Value));
+      if(wasDucking&&!VolumeRecovery.Record(s,level.Baseline,current,next))return;
+      if(s.Volume.SetMasterVolume(next,ref id)>=0){
+        level.Wrote(next,wasDucking);
+        if(!wasDucking)VolumeRecovery.Forget(s);
+      }
 
     }
   }
@@ -1350,7 +1446,7 @@ namespace QuietMix {
       Resize+=delegate{if(WindowState==FormWindowState.Minimized)MinimizeToTray();};
       input.SelectedIndexChanged+=delegate{if(ready&&!loadingInputs){preferredMic=input.SelectedItem==null?"":input.SelectedItem.ToString();SaveSoon();}};
       FormClosing+=delegate{
-        closing=true;StopWeb();HideWebBoot();timer.Stop();RestoreCaps();Disable(null);CloseSessions();SavePreferences();
+        closing=true;timer.Stop();RestoreCaps();Disable(null);CloseSessions();SavePreferences();StopWeb();HideWebBoot();
         if(hotkey){UnregisterHotKey(Handle,registeredId);hotkey=false;}
         tray.Visible=false;tray.Dispose();trayMenu.Dispose();
       };
@@ -1549,9 +1645,13 @@ namespace QuietMix {
         float now;bool owned;
         if(s.Volume.GetMasterVolume(out now)<0)return;
         var target=level.Target(now,percent,enabled,out owned,peakGain);
-        if(!target.HasValue)return;
+        if(!target.HasValue){if(!level.Owned)VolumeRecovery.Forget(s);return;}
         Guid id=Guid.Empty;
-        if(s.Volume.SetMasterVolume(target.Value,ref id)>=0)level.Wrote(target.Value,owned);
+        if(owned&&!VolumeRecovery.Record(s,level.Baseline,now,target.Value))return;
+        if(s.Volume.SetMasterVolume(target.Value,ref id)>=0){
+          level.Wrote(target.Value,owned);
+          if(!owned)VolumeRecovery.Forget(s);
+        }
       }catch(COMException){}catch(InvalidComObjectException){}
     }
     int CapFor(string key){int n;return prefs.Caps.TryGetValue(key,out n)?n:cap.Value;}
@@ -2193,6 +2293,12 @@ namespace QuietMix {
                 Require(own.Volume.GetMasterVolume(out v)>=0 && Math.Abs(v-.4f)<.006f,"50% did not halve volume");
                 Sound.Apply(own,l,Gate.FloorFromPercent(0),false);
                 Require(own.Volume.GetMasterVolume(out v)>=0 && Math.Abs(v-.8f)<.004f,"0% bypass did not restore volume");
+                var crash=new Level();
+                Sound.Apply(own,crash,.25,true);
+                Require(own.Volume.GetMasterVolume(out v)>=0&&Math.Abs(v-.2f)<.004f,"crash test duck missing");
+                VolumeRecovery.Finish(true);
+                Require(own.Volume.GetMasterVolume(out v)>=0&&Math.Abs(v-.8f)<.004f,"audio helper failed to restore after parent pipe closed");
+                Console.WriteLine("PASS: helper restored the isolated silent session after parent pipe closed.");
               } finally {own.Volume.SetMasterVolume(start,ref ctx);}
             } finally {foreach(var x in all)x.Dispose();}
           } finally {player.Stop();}

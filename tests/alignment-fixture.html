@@ -33,6 +33,16 @@ function verify(){
        report(r(card).right<=scroll.right,'source card exceeds scroll area');
      }
    }else report(!r(by('#voiceInputs')).width,'voice settings leaked into cap mode');
+   const rail=by('.qmScrollGlass'), matrix=by('#sourceMatrix');
+   if (!rail.hidden && !rail.getAnimations().length) {
+     const track=r(rail);
+     report(Array.from(matrix.children).every(c=>r(c).right<=track.left),'glass scrollbar overlaps the controls');
+     report(track.right<=r(matrix).right,'glass scrollbar exceeds the source stack');
+   }
+   if(matrix.dataset.layout==='tiles')for(const card of matrix.children){
+     const meter=r(card.querySelector('.meter')), level=r(card.querySelector('.level'));
+     report(meter.width>0&&near(center(meter),center(level),3),'tile meter not centered');
+   }
  }
  if(ready===frames.length){
     const target=document.getElementById('result');

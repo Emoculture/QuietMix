@@ -1,6 +1,6 @@
 /* QuietMix adapter: native inputs and the WebView2 bridge own interaction.
    The upstream engine owns drawing and spring integration only. */
-const qmSelector = '.top .segment,.pill,select,.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .switch,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox,[type=range]';
+const qmSelector = '.pill,select:not([hidden]),.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox,[type=range]';
 function qmInstallGlass() {
   const app = document.getElementById('app');
   const gpu = getGlassEngine();

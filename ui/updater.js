@@ -91,7 +91,7 @@ function qmUpdatePaint(u){
   installError:()=>qmCopy('Не удалось подготовить обновление. Текущая версия не заменена.','Could not prepare the update. The current version was not replaced.')
  }[u.phase];
  qmU('qmUpdateInfo').textContent=text?text():'';
- const summary=qmRenderRelease(available?u.notes:qmCopy('- Обе темы и элементы управления переведены на Liquid Glass.\n- Настройки звука и лимиты приложений открываются внутри QuietMix.\n- Добавлены проверка обновлений и список изменений.\n- Выровнены ползунки, подписи и колонки списка приложений.','- Liquid Glass controls and both themes.\n- Sound settings and application limits open inside QuietMix.\n- Update checks and release notes.\n- Sliders, labels and source list columns stay aligned.'),available);
+ const summary=qmRenderRelease(available?u.notes:qmCopy('- Обе темы и элементы управления переведены на Liquid Glass.\n- Настройки звука и лимиты приложений открываются внутри QuietMix.\n- Добавлены проверка обновлений и список изменений.\n- Выровнены ползунки, подписи и колонки списка приложений и полосы в стопке.','- Liquid Glass controls and both themes.\n- Sound settings and application limits open inside QuietMix.\n- Update checks and release notes.\n- Sliders, labels and source list columns and stacked controls stay aligned.'),available);
  if(available){
    qmU('qmUpdateHeadline').textContent=qmCopy('QuietMix ', 'QuietMix ')+u.next+' '+qmCopy('уже доступен','is available');
    qmU('qmUpdateSummary').textContent=summary;

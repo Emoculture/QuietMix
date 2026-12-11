@@ -19,7 +19,7 @@ namespace QuietMix {
     const string Api="https://api.github.com/repos/"+Repo+"/releases/latest";
     const string Asset="QuietMix-Windows-x64.zip";
     const string StagePrefix=".quietmix-update-";
-    internal const string Current="1.0.2-preview.3";
+    internal const string Current="1.0.2";
     const int ZipLimit=32*1024*1024, FileLimit=24*1024*1024;
     internal sealed class Release {
       internal string Version, Url, Digest, Notes;
