@@ -1,0 +1,121 @@
+/* QuietMix Liquid Glass — optics from the upstream engine, layout and fallback native to QuietMix. */
+#app{--qm-edge:rgba(255,255,255,.82);--qm-stage:#eef3fc;--qm-rule:#bbc9df;--qm-type:#14213a;--qm-quiet:#526684}
+#app.dark{--qm-edge:rgba(182,211,255,.25);--qm-stage:#030407;--qm-rule:#334052;--qm-type:#eaf1ff;--qm-quiet:#aab8d0}
+#app:not(.flat) .stage{background:var(--qm-stage);border-color:var(--qm-rule);border-radius:29px;isolation:isolate}
+#app:not(.flat) .stage .light{background:radial-gradient(ellipse at 18% 18%,rgba(90,141,241,.27),transparent 51%),radial-gradient(ellipse at 87% 90%,rgba(104,126,207,.24),transparent 52%),var(--qm-stage)}
+#app.dark:not(.flat) .stage .light{background:radial-gradient(ellipse at 18% 18%,rgba(29,63,131,.2),transparent 48%),radial-gradient(ellipse at 88% 90%,rgba(28,66,113,.17),transparent 52%),#030407}
+#app:not(.flat) .ribbons{opacity:.13}
+#app .top .brand small{font-weight:750;letter-spacing:.13em;color:var(--qm-quiet);font-size:10px}
+#app .boardHead .tileCaption,#app .volumeTile .tileCaption{color:var(--qm-type);font-weight:740}
+#app .matrix .card .vol{font-variant-numeric:tabular-nums}
+#app .matrix .card .title{font-weight:650}
+#app .matrix .card .meter{height:5px}
+#app .matrix .card .meter i{box-shadow:0 0 7px color-mix(in srgb,var(--accent) 45%,transparent)}
+#app:not(.flat) .lgm-host{isolation:isolate}
+#app .lgm-host-button,dialog .lgm-host-button,#tourCard.lgm-host{position:relative}
+.lgm-canvas{position:absolute!important;inset:0 auto auto 0;display:block;pointer-events:none;z-index:-1;opacity:0}
+.lgm-ready>.lgm-canvas{opacity:1}
+.lgm-host.lgm-ready:not(.lgm-host-panel){background-color:transparent}
+#app:not(.flat) .stage .iosTile.lgm-ready,#app:not(.flat) .matrix .card.lgm-ready,
+#app:not(.flat) .voiceDeckGlass.lgm-ready,#app:not(.flat) .voiceFootGlass.lgm-ready,
+#tourCard.lgm-ready,#micCheckDialog.lgm-ready{
+  background:color-mix(in srgb,var(--panel,#151d2b) 55%,transparent);
+  backdrop-filter:none!important;border-color:var(--qm-edge,#c1d9ff55);
+  box-shadow:0 1px 0 #ffffff32 inset,0 12px 26px #050e291a
+}
+#app.dark:not(.flat) .stage .iosTile.lgm-ready,#app.dark:not(.flat) .matrix .card.lgm-ready{
+  background:#080b14a0;box-shadow:0 1px 0 #ffffff35 inset,0 12px 26px #0006
+}
+#app:not(.flat) .lgm-ready:is(.pill,.per,.cardAction,.voiceField,.presets button){
+  background:transparent!important;box-shadow:0 2px 6px #0e234018;border-color:var(--qm-edge)
+}
+#app:not(.flat) #primary.lgm-ready{color:var(--qm-type);border-color:#9fc6ff}
+#app.dark:not(.flat) #primary.lgm-ready{color:#fff;border-color:#70aaffaf}
+#app:not(.flat) .lgm-ready:is([aria-pressed=true],[aria-checked=true],.active){border-color:var(--accent)}
+#app:not(.flat) .lgm-ready:focus-visible,#app:not(.flat) .lgm-ready:focus-within>input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#app:not(.flat) .segment.lgm-ready:before{opacity:0}
+#app:not(.flat) .matrix .switch.lgm-ready:after{opacity:0}
+#app:not(.flat) .volPillar.lgm-ready .volFill{opacity:.62}
+#app:not(.flat) .volPillar.lgm-ready .lgm-canvas{z-index:2}
+#app:not(.flat) .volPillar.lgm-ready input{z-index:3}
+#app:not(.flat) .volPillar.lgm-ready svg{z-index:2}
+.lgm-range-wrap{display:inline-grid;align-items:center;position:relative;min-width:0;isolation:isolate}
+#app .lgm-range-wrap.lgm-ready input[type=range]{opacity:0}
+#app .lgm-range-wrap:focus-within{outline:2px solid var(--accent);outline-offset:3px;border-radius:20px}
+#app.flat .lgm-canvas{opacity:0}
+@media (forced-colors:active){.lgm-canvas{display:none!important}#app .segment.lgm-ready:before,#app .matrix .switch.lgm-ready:after,#app .lgm-range-wrap.lgm-ready input[type=range]{opacity:1!important}}
+/* Still usable with a disabled GPU or a reset graphics context. */
+#app:not(.flat) .top .segment::before{
+ border:1px solid #fff9;background:linear-gradient(145deg,#fff8,#b2d1f6a0 62%,#83a7dfac);
+ box-shadow:inset 0 1px 2px #fffd,inset 0 -7px 17px #629de34d,0 3px 8px #081c4a26;
+ backdrop-filter:blur(8px) saturate(1.45)
+}
+#app.dark:not(.flat) .top .segment::before{
+ background:linear-gradient(145deg,#6e8cb960,#3656825b 63%,#18376c94);border-color:#a9d2ff88;
+ box-shadow:inset 0 1px 2px #dceaff7d,0 2px 9px #0009
+}
+#app:not(.flat) .stage .iosTile:not(.lgm-ready){
+ background:linear-gradient(148deg,#f8fbffb8,#e3edff7a 65%,#cbdcf890);border-color:#f5fbff
+}
+#app.dark:not(.flat) .stage .iosTile:not(.lgm-ready){
+ background:linear-gradient(145deg,#344d7366,#0b111caa 55%,#111b2eba);border-color:#a6c8fe60
+}
+#app:not(.flat) .matrix .card:not(.lgm-ready),#app:not(.flat) .voiceField:not(.lgm-ready){
+ background:linear-gradient(148deg,#fcfdffdf,#e3edffa8 65%,#caddfc9a);border-color:#fff8
+}
+#app.dark:not(.flat) .matrix .card:not(.lgm-ready),#app.dark:not(.flat) .voiceField:not(.lgm-ready){
+ background:linear-gradient(145deg,#324668b8,#14203391 62%,#182843a2);border-color:#90baf46b
+}
+#app:not(.flat) .volPillar{background:linear-gradient(130deg,#d9e8fd,#adc4e653 50%,#98b7e7aa);border-color:#cedeef99}
+#app.dark:not(.flat) .volPillar{background:linear-gradient(130deg,#23334e,#101929 60%,#1d3554);border-color:#91bdf999}
+#app:not(.flat) .volPillar .volFill{background:linear-gradient(138deg,#d9fbff 0,#73c5ff 21%,#387ef2 65%,#687dfe);box-shadow:0 0 26px #64b6ff79,inset 0 2px 2px #effaffdf,inset 0 -10px 24px #223abd6a}
+#app:not(.flat) .volPillar svg{color:#12407f}
+#app.dark:not(.flat) .volPillar svg{color:#e4f4ff}
+#app:not(.flat) .matrix .switch:not(.lgm-ready)::after{
+ background:radial-gradient(ellipse at 34% 20%,#fff,#d5ebffbd 41%,#99bafaaa 74%,#f0fcffff);
+ border:1px solid #d5faff9d;box-shadow:inset 0 1px 2px #fff,0 2px 5px #0e254666
+}
+#app.dark:not(.flat) .matrix .switch:not(.lgm-ready)[aria-checked=true]{background:linear-gradient(120deg,#1c6183,#26778f)}
+#app:not(.flat) .lgm-range-wrap{width:clamp(72px,10vw,130px)}
+#app:not(.flat) .lgm-range-wrap input{width:100%;margin:0}
+@media(max-width:700px){
+ #app{grid-template-rows:auto auto auto auto;min-height:100vh}
+ #app .top{display:flex;flex-wrap:wrap;gap:12px}
+ #app .top .tools{display:flex;justify-content:flex-start;flex-wrap:wrap;max-width:100%;gap:7px}
+ #app .top .segment button{min-width:76px;font-size:12px}
+ #app .top .brand small{white-space:nowrap}
+ #app .stage{padding:10px;overflow:hidden}
+ #app .controlGrid{grid-template-columns:minmax(0,1fr);height:auto;gap:10px}
+ #app .iosTile{width:auto;min-width:0;max-width:100%}
+ #app .volumeTile{grid-template-columns:minmax(52px,1fr) minmax(0,2fr);grid-template-rows:auto 138px auto}
+ #app .volPillar{min-height:0;width:100%;max-width:130px}
+ #app .sourceBoard{grid-template-rows:auto minmax(110px,auto) auto}
+ #app .matrix{max-height:360px;min-width:0}
+ #app .matrix[data-layout=tiles]{grid-auto-rows:minmax(104px,1fr)}
+ #app .matrix .card .vol{font-size:clamp(18px,5vw,26px)}
+ #app .matrix .card .title{font-size:clamp(10px,2.7vw,13px)}
+ #app .matrix .card .row{flex-wrap:nowrap}
+ #app .matrix .card .title,#app .sourceCount{white-space:nowrap}
+ #app .tileCaption,#app .boardHead .tileCaption{margin:0 0 4px}
+ #app .voiceDeckGlass .rowselect{max-width:100%}
+}
+@media(max-width:370px){
+ #app .matrix[data-layout=tiles]{grid-template-columns:1fr}
+ #app .foot{flex-wrap:wrap}
+}
+#qmSettingsDialog{--qm-dialog:#f7faff;--qm-dialog-ink:#17243a;--qm-dialog-line:#9ebae8;--qm-dialog-accent:#146ad7;color:var(--qm-dialog-ink);padding:24px;width:min(460px,calc(100vw - 28px));border:1px solid var(--qm-dialog-line);border-radius:26px;background:linear-gradient(145deg,#fff,var(--qm-dialog));box-shadow:0 24px 70px #0005,inset 0 1px 2px #fff9;overscroll-behavior:contain}
+#qmSettingsDialog.dark{--qm-dialog:#101726;--qm-dialog-ink:#e7eeff;--qm-dialog-line:#425d89;--qm-dialog-accent:#63b1ff;background:linear-gradient(145deg,#253753,var(--qm-dialog) 60%)}
+#qmSettingsDialog::backdrop{background:#01071991;backdrop-filter:blur(7px)}
+#qmSettingsDialog[open]{animation:qmGlassRise 220ms cubic-bezier(.22,.74,.24,1) both}
+@keyframes qmGlassRise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.qm-modal-form{display:grid;gap:12px}.qm-modal-form h2{margin:0;font-size:23px;line-height:1.2}
+.qm-modal-kicker{grid-row:1;margin:0;font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--qm-dialog-accent)}
+.qm-fields{display:grid;gap:8px}.qm-field{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px}
+.qm-field select{max-width:48%;min-width:100px;padding:8px;border-radius:12px;border:1px solid var(--qm-dialog-line);background:var(--qm-dialog);color:var(--qm-dialog-ink)}
+.qm-field input{accent-color:var(--qm-dialog-accent)}.qm-field input[type=checkbox]{width:21px;height:21px}
+.qm-range-field{display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:53%}.qm-range-field input{width:100%;margin:0}.qm-range-field output{min-width:37px;text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.qm-settings-message{margin:0;color:var(--qm-dialog-accent);font-size:13px}.qm-settings-message:empty{display:none}
+.qm-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:3px}
+#qmSettingsDialog button{color:var(--qm-dialog-ink);border-color:var(--qm-dialog-line);background:var(--qm-dialog);min-height:35px}
+#qmSettingsDialog .qm-modal-save{background:#276bd3;color:white}
+@media(prefers-reduced-motion:reduce){#qmSettingsDialog[open]{animation:none}}

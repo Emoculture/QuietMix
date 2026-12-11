@@ -347,6 +347,8 @@ namespace QuietMix {
         .Replace("ПАУЗА ДОСТУПНА ИЗ ТРЕЯ","PAUSE AVAILABLE FROM TRAY");
     }
 
+    static readonly int[] WebHotKeys=Enumerable.Range((int)Keys.F1,11).Concat(Enumerable.Range((int)Keys.D0,10)).ToArray();
+    object WebBehaviorState(){return new { filter=prefs.Filter, smooth=prefs.Smooth, mods=Math.Max(0,Array.IndexOf(ModifierOptions,prefs.HotMods)), key=prefs.HotKey, keys=WebHotKeys.Select(k=>new{value=k,label=KeyName(k)}).ToArray() };}
     object WebSnapshot(){
       if(shotPath!=null)return DemoSnapshot(webTest=="voice");
       RefreshAppIcons();var cards=SourceCards(routed);
@@ -354,14 +356,14 @@ namespace QuietMix {
       var ordered=cards.Where(prefs.Pinned.Contains).Concat(Theme.View.Order.Where(all.Contains)).Concat(cards).Distinct(StringComparer.OrdinalIgnoreCase);
       return new {
         mode=capMode?"cap":"voice", language=prefs.English?"en":"ru", micCheck=CheckSnapshot(), tourSeen=prefs.TourSeen, peakGuard=prefs.PeakGuardEnabled, value=capMode?cap.Value:amount.Value, threshold=threshold.Value, meter=meter.Value,
-        readout=mic==null?"—":Math.Round(meter.Value*.65-65).ToString().Replace("-","−"),
+        behavior=WebBehaviorState(), readout=mic==null?"—":Math.Round(meter.Value*.65-65).ToString().Replace("-","−"),
         talking=mic!=null&&gate.Speech, running=capMode?capRunning:mic!=null,
         calInfo=WebText(calInfo.Text),status=WebText(state.Text),action=WebText(toggle.Text),shortcut=WebText(keyInfo.Text),
         devices=input.Items.Cast<object>().Select(x=>WebText(x.ToString())).ToArray(),device=input.SelectedIndex,profile=activeProfile,
         glass=Theme.View.Glass,glow=Theme.View.Glow,grid=Theme.View.Grid,pet=Theme.View.Pet,ring=Theme.View.Ring,
         theme=Appearance.Names[Theme.View.Kind],dark=Theme.Lum(Theme.Panel)<.22,colors=WebColors(),logo=BrandData(),
         apps=ordered.Select(k=>new{ id=k,name=WebText(RouteCard.Display(k)[0]),icon=SourceIcon(k),volume=outputs.WebLevel(k),
-          rule=capMode?CapFor(k):routePrefs.Custom.ContainsKey(k)?routePrefs.Custom[k]:-1,
+          rule=capMode?CapFor(k):routePrefs.Custom.ContainsKey(k)?routePrefs.Custom[k]:-1, custom=capMode?prefs.Caps.ContainsKey(k):routePrefs.Custom.ContainsKey(k),
           pinned=prefs.Pinned.Contains(k),excluded=prefs.Excluded.Contains(k),peak=prefs.PeakApps.Contains(k),on=capMode?!prefs.Excluded.Contains(k):VoiceTarget(k)}).ToArray()
       };
     }
@@ -459,7 +461,16 @@ namespace QuietMix {
         case "scan": if(mic==null&&checkCapture==null)LoadInputs();Scan(true);break;
         case "calibrate": if(!capMode&&checkCapture==null){if(calibration==null)StartCalibration();else FinishCalibration(false);}break;
 
-        case "behavior": if(!capMode)RunWebModal(EditBehavior);break;
+        case "behaviorSave":
+          if(!capMode){
+            int m=Number(msg,"mods",0,ModifierOptions.Length-1), k=Number(msg,"hotkey",0,255);
+            int f=Number(msg,"filter",0,1), fast=Number(msg,"smooth",0,1);
+            if(m<0||!WebHotKeys.Contains(k)||f<0||fast<0)break;
+            bool same=ModifierOptions[m]==prefs.HotMods&&k==prefs.HotKey;
+            bool ok=same||SetHotkey(ModifierOptions[m],k);
+            if(ok){prefs.Filter=f==1;prefs.Smooth=fast==1;voiceLatch=new VoiceLatch();UpdateKeysLabel();SaveSoon();}
+            web.CoreWebView2.PostWebMessageAsJson(json.Serialize(new { behaviorSaved=ok }));
+          }break;
         case "peakApp":
           if(capMode&&prefs.PeakGuardEnabled&&validKey&&!prefs.Excluded.Contains(key)){
             if(!prefs.PeakApps.Remove(key)&&prefs.PeakApps.Count<64)prefs.PeakApps.Add(key);
@@ -477,8 +488,18 @@ namespace QuietMix {
             else if(!prefs.Excluded.Contains(key)){if(!selected.Add(key))selected.Remove(key);}
             RefreshRules();
           }break;
-        case "rule":
-          if(validKey){var title=RouteCard.Display(key)[0];RunWebModal(delegate{if(capMode)EditLimit(key,title);else EditRule(key,title);});}break;
+        case "ruleSave":
+          int custom=Number(msg,"custom",0,1);
+          if(validKey&&custom>=0&&n>=0&&!prefs.Excluded.Contains(key)&&Str(msg,"mode")== (capMode?"cap":"voice")){
+            if(capMode){
+              if(custom==1)prefs.Caps[key]=n;else prefs.Caps.Remove(key);
+              ShowRoutes();
+            }else{
+              if(custom==1)routePrefs.Custom[key]=n;else routePrefs.Custom.Remove(key);
+              outputs.SetRule(key,custom==1?(int?)n:null);
+            }
+            SaveSoon();
+          }break;
       }
       SendWeb();
     }

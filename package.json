@@ -1,0 +1,1 @@
+{"name":"quietmix-ui","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"build:glass":"node scripts/build-glass.mjs","check:glass":"node scripts/build-glass.mjs --check"}}

@@ -21,3 +21,17 @@ the settings round trip.
 The optional browser-only smoke uses a synthetic WebView2 bridge. With Node and
 Playwright available, run `node tests/localization.cjs`. It does not exercise
 Windows, actual WebView2, native audio or the packaged executable.
+
+## Liquid Glass renderer
+
+`src/quietmix.html` is the self-contained UI embedded by the Windows build. After editing
+`ui/liquid.css`, `ui/liquid-adapter.js` or updating the upstream engine, run
+`npm run build:glass` on Node.js 24+ (no npm install needed). `npm run check:glass` checks
+that the embedded file matches the sources. The React demo itself is not part of the app.
+The unmodified upstream WebGL2 engine is vendored at the revision in `ui/vendor/UPSTREAM`,
+licensed under MIT; the adapter preserves QuietMix's existing DOM, bridge and keyboard inputs.
+On missing/lost WebGL (or forced colors), the existing controls use CSS/SVG and remain usable.
+
+Browser testing with simulated Windows messages:
+`node scripts/render-preview.mjs /path/to/preview/index.html`.
+The preview does not read or change system audio and is not included in the executable.
