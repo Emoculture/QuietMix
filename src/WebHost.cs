@@ -349,6 +349,31 @@ namespace QuietMix {
 
     static readonly int[] WebHotKeys=Enumerable.Range((int)Keys.F1,11).Concat(Enumerable.Range((int)Keys.D0,10)).ToArray();
     object WebBehaviorState(){return new { filter=prefs.Filter, smooth=prefs.Smooth, mods=Math.Max(0,Array.IndexOf(ModifierOptions,prefs.HotMods)), key=prefs.HotKey, keys=WebHotKeys.Select(k=>new{value=k,label=KeyName(k)}).ToArray() };}
+    QuietUpdate.Release updateCandidate;
+    string updatePhase=Program.UpdateInstallFailed?"installError":"idle";
+    DateTime nextUpdateUtc=DateTime.UtcNow.AddSeconds(Program.UpdateInstallFailed?600:12);
+    object WebUpdateState(){return new { phase=updatePhase, current=QuietUpdate.Current, next=updateCandidate==null?"":updateCandidate.Version, notes=updateCandidate==null?"":updateCandidate.Notes, auto=prefs.AutoUpdate };}
+
+    async void CheckQuietUpdate(){
+      if(shotPath!=null||closing||testMode||updatePhase=="checking"||updatePhase=="installing")return;
+      nextUpdateUtc=DateTime.UtcNow.AddHours(12);
+      updatePhase="checking";SendWeb();
+      try{
+        updateCandidate=await Task.Run(()=>QuietUpdate.Check());
+        updatePhase=updateCandidate==null?"current":"available";
+      }catch{updatePhase="error";}
+      if(!closing&&!webClosing)SendWeb();
+    }
+
+    async void InstallQuietUpdate(){
+      if(shotPath!=null||closing||testMode||updateCandidate==null||updatePhase=="installing"||updatePhase=="checking")return;
+      var release=updateCandidate;
+      updatePhase="installing";SendWeb();
+      try{await Task.Run(()=>QuietUpdate.Prepare(release));}
+      catch{updatePhase="installError";if(!closing&&!webClosing)SendWeb();return;}
+      if(!closing)Close(); // existing FormClosing saves settings and restores system volume
+    }
+
     object WebSnapshot(){
       if(shotPath!=null)return DemoSnapshot(webTest=="voice");
       RefreshAppIcons();var cards=SourceCards(routed);
@@ -356,7 +381,7 @@ namespace QuietMix {
       var ordered=cards.Where(prefs.Pinned.Contains).Concat(Theme.View.Order.Where(all.Contains)).Concat(cards).Distinct(StringComparer.OrdinalIgnoreCase);
       return new {
         mode=capMode?"cap":"voice", language=prefs.English?"en":"ru", micCheck=CheckSnapshot(), tourSeen=prefs.TourSeen, peakGuard=prefs.PeakGuardEnabled, value=capMode?cap.Value:amount.Value, threshold=threshold.Value, meter=meter.Value,
-        behavior=WebBehaviorState(), readout=mic==null?"—":Math.Round(meter.Value*.65-65).ToString().Replace("-","−"),
+        behavior=WebBehaviorState(), updater=WebUpdateState(), readout=mic==null?"—":Math.Round(meter.Value*.65-65).ToString().Replace("-","−"),
         talking=mic!=null&&gate.Speech, running=capMode?capRunning:mic!=null,
         calInfo=WebText(calInfo.Text),status=WebText(state.Text),action=WebText(toggle.Text),shortcut=WebText(keyInfo.Text),
         devices=input.Items.Cast<object>().Select(x=>WebText(x.ToString())).ToArray(),device=input.SelectedIndex,profile=activeProfile,
@@ -394,6 +419,7 @@ namespace QuietMix {
       if(boot!=null&&startupClock.ElapsedMilliseconds>18000){
         WebFallback(new TimeoutException("Local WebView2 did not initialize"));return;
       }
+      if(browserReady&&boot==null&&prefs.AutoUpdate&&DateTime.UtcNow>=nextUpdateUtc&&!webClosing)CheckQuietUpdate();
       if(Visible&&!webClosing)try{SendWeb();}catch(InvalidOperationException){}
     }
     static string Str(Dictionary<string,object> a,string k){
@@ -449,6 +475,11 @@ namespace QuietMix {
       bool validKey=key!=null&&key.Length<=255&&outputs.Known.Contains(key,StringComparer.OrdinalIgnoreCase);
       int n=Number(msg,"value",0,100);
       switch(cmd){
+        case "updateCheck": CheckQuietUpdate();return;
+        case "updateInstall": InstallQuietUpdate();return;
+        case "updateAuto":
+          if(n==0||n==1){prefs.AutoUpdate=n==1;SaveSoon();if(prefs.AutoUpdate)nextUpdateUtc=DateTime.UtcNow.AddSeconds(1);}
+          break;
         case "micCheckStart": StartMicCheck();break;
         case "micCheckStop": StopMicCheck("");break;
         case "toggle": if(checkCapture==null&&toggle.Enabled){if(capMode)ToggleLimit(true);else if(mic==null)Enable();else PauseOrResume();}break;

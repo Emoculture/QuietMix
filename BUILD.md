@@ -35,3 +35,11 @@ On missing/lost WebGL (or forced colors), the existing controls use CSS/SVG and 
 Browser testing with simulated Windows messages:
 `node scripts/render-preview.mjs /path/to/preview/index.html`.
 The preview does not read or change system audio and is not included in the executable.
+
+## Release updates
+
+- QuietMix checks `Emoculture/QuietMix` on GitHub after startup and then every 12 hours when automatic checks are enabled. The setting is saved with the rest of the preferences; manual checks still work when it is off.
+- A newer compatible release triggers a dismissible animated notice. Release descriptions are rendered as text, with simple headings and lists, without loading links, HTML or images. Only an explicit Install and restart applies the update.
+- A compatible stable release is tagged `vX.Y.Z`, has an asset named `QuietMix-Windows-x64.zip` with a GitHub-provided SHA-256 digest, and contains a single root `QuietMix.exe` with Windows x64 headers and product version `X.Y.Z`. When preparing such a release, update `QuietUpdate.Current`, `AssemblyFileVersion`, and the bundled current-version notes in `ui/updater.js`; regenerate the embedded HTML. Prereleases and older versions are not offered.
+- Update preparation does not execute downloaded code. After size/hash/executable/version checks, a local helper waits for normal shutdown, swaps the binary atomically, retains `QuietMix.previous.exe`, and starts QuietMix again. If restart cannot be initiated, it attempts to restore the previous file. A regular writable app folder is required. The GitHub SHA-256 verifies that the file matches the release asset, not the identity of a code signer.
+- To test the release notification in the browser fixture, use `?update-demo=1` on the generated preview. This displays a simulated release, not a published GitHub asset.

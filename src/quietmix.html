@@ -852,6 +852,31 @@ background:color-mix(in srgb,var(--panel) 64%,var(--bg));box-shadow:inset 0 1px 
 #qmSettingsDialog button{color:var(--qm-dialog-ink);border-color:var(--qm-dialog-line);background:var(--qm-dialog);min-height:35px}
 #qmSettingsDialog .qm-modal-save{background:#276bd3;color:white}
 @media(prefers-reduced-motion:reduce){#qmSettingsDialog[open]{animation:none}}
+#qmUpdateButton[data-new=true]{color:var(--accent);border-color:var(--accent)}
+#qmUpdateBox{--qm-dialog:#f7faff;--qm-dialog-ink:#17243a;--qm-dialog-line:#9ebae8;--qm-dialog-accent:#146ad7;color:var(--qm-dialog-ink);padding:24px;width:min(470px,calc(100vw - 28px));border:1px solid var(--qm-dialog-line);border-radius:26px;background:linear-gradient(145deg,#fff,var(--qm-dialog));box-shadow:0 24px 70px #0005,inset 0 1px 2px #fff9}
+#qmUpdateBox.dark{--qm-dialog:#101726;--qm-dialog-ink:#e7eeff;--qm-dialog-line:#425d89;--qm-dialog-accent:#63b1ff;background:linear-gradient(145deg,#253753,var(--qm-dialog) 60%)}
+#qmUpdateBox::backdrop{background:#01071991;backdrop-filter:blur(7px)}
+#qmUpdateBox[open]{animation:qmGlassRise 220ms cubic-bezier(.22,.74,.24,1) both}
+#qmUpdateTitle{font-size:23px;font-weight:720}#qmUpdateVersion,#qmUpdateInfo{margin:0}#qmUpdateVersion{color:var(--qm-dialog-accent);font-size:13px;font-variant-numeric:tabular-nums}
+#qmUpdateBox button{color:var(--qm-dialog-ink);border-color:var(--qm-dialog-line);background:var(--qm-dialog);min-height:35px}
+#qmUpdateBox button.primary{background:#276bd3;color:white}
+#qmUpdateBox .qm-modal-actions{flex-wrap:wrap}
+#qmUpdateAuto{width:21px;height:21px;accent-color:var(--qm-dialog-accent)}
+@media(prefers-reduced-motion:reduce){#qmUpdateBox[open]{animation:none}}
+.qm-release{min-height:0;border:1px solid var(--qm-dialog-line);border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--qm-dialog) 75%,transparent)}
+.qm-release h3{margin:0 0 7px;font-size:15px}.qm-release h4{margin:8px 0 4px;font-size:14px}.qm-release ul{margin:4px 0;padding-inline-start:20px}.qm-release p,.qm-release li{margin:4px 0;overflow-wrap:anywhere;font-size:13px}
+#qmReleaseNotes{max-height:min(230px,30vh);overflow:auto;scrollbar-width:thin}
+#qmUpdateNotice{position:fixed;z-index:10;inset:auto 18px 78px auto;width:min(378px,calc(100vw - 36px));padding:15px;display:grid;grid-template-columns:38px minmax(0,1fr) 32px;align-items:start;gap:10px;border-radius:22px;border:1px solid #ffffffbd;color:#162946;background:linear-gradient(140deg,#f8fbffeb,#d6e5f7df);box-shadow:0 18px 42px #121f5060,inset 0 1px 2px #fff;backdrop-filter:blur(19px)}
+#qmUpdateNotice[hidden]{display:none}
+#qmUpdateNotice:not([hidden]){animation:qmNotificationPop 690ms cubic-bezier(.16,.88,.22,1.08) both}
+#qmUpdateNotice.dark{background:linear-gradient(135deg,#32476ce9,#121a2ee8);color:#eaf3ff;border-color:#94bdf38a;box-shadow:0 17px 45px #0009,inset 0 1px 2px #cadfff69}
+.qm-update-spark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(155deg,#d2f3ff,#327bf5);border:1px solid #d5faff9d;color:#fff;box-shadow:0 4px 13px #2983f568;font-size:19px}
+#qmUpdateSummary{margin:4px 0 8px;line-height:1.35;font-size:12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#qmUpdateNotice .pill{color:inherit;background:#70b2ff26;border-color:#81a6d77d;min-height:30px}
+#qmUpdateDismiss{padding:0;width:30px;font-size:17px}
+@keyframes qmNotificationPop{0%{opacity:0;transform:translate(16px,21px) scale(.81);filter:blur(7px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){#qmUpdateNotice:not([hidden]){animation:none}}
+#qmSettingsDialog .qm-settings-update-link{justify-self:start;margin-top:3px}
 </style><!-- qm-liquid-style-end --></head>
 <body><svg aria-hidden="true" focusable="false" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
   <filter id="liquid-glass-filter" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
@@ -1288,7 +1313,7 @@ function renderMicCheck(s,isCap){
  txt("micCheckTime",q.active?q.seconds+t(" с"):"");$("micCheckRepeat").disabled=q.active||!q.phase||q.phase==="busy";
 }
 function render(s){const opticsChanged=state?.value!==s.value||state?.threshold!==s.threshold;applyLanguage(s.language);state=s;const isCap=s.mode==="cap";
- renderMicCheck(s,isCap);
+ renderMicCheck(s,isCap);window.qmUpdatePaint?.(s.updater);
  let app=$("app");for(const [k,v] of Object.entries(s.colors||{}))app.style.setProperty("--"+k,v);
  for(const [k,v] of Object.entries({flat:!s.glass,dark:s.dark,noGlow:!s.glow,noDots:!s.grid,noPet:!s.pet,radar:s.ring===1,eclipse:s.ring===2,showAdv:adv,voiceMode:!isCap}))app.classList.toggle(k,v);
  $("extraPanel").inert=isCap&&!adv;document.querySelector(".advFold").inert=!adv;
@@ -4401,7 +4426,7 @@ function qmOpenBehavior(){
  const key=qmSelect(b.keys.map(k=>[k.value,k.label]),b.key);
  qmOpen(qmCopy('Речь и управление','Speech and controls'),[
    qmField(qmCopy('Фильтр речи','Speech filter'),filter),qmField(qmCopy('Возврат громкости','Volume recovery'),recovery),
-   qmField(qmCopy('Модификаторы','Modifiers'),mods),qmField(qmCopy('Клавиша паузы','Pause key'),key)
+   qmField(qmCopy('Модификаторы','Modifiers'),mods),qmField(qmCopy('Клавиша паузы','Pause key'),key),updates
  ],()=>{
    qmSave.disabled=true;
    clearTimeout(qmSavingTimer);
@@ -4419,9 +4444,117 @@ function qmBehaviorResult(ok,timeout=false){
 
 window.qmOpenRule=qmOpenRule;window.qmOpenBehavior=qmOpenBehavior;window.qmBehaviorResult=qmBehaviorResult;
 
+/* The page never fetches downloads. It displays the read-only status from Windows. */
+const qmUpdateButton=document.createElement('button');
+qmUpdateButton.type='button';
+qmUpdateButton.id='qmUpdateButton';
+qmUpdateButton.className='pill qm-updates';
+qmUpdateButton.hidden=true;
+qmUpdateButton.setAttribute('aria-haspopup','dialog');
+document.getElementById('tourHelp').before(qmUpdateButton);
+const qmUpdateSettings=document.createElement('button');
+qmUpdateSettings.type='button';qmUpdateSettings.id='qmUpdateSettings';qmUpdateSettings.className='pill';qmUpdateSettings.hidden=true;
+qmUpdateSettings.setAttribute('aria-haspopup','dialog');
+document.querySelector('.adv').append(qmUpdateSettings);
+const qmUpdateBox=document.createElement('dialog');
+qmUpdateBox.id='qmUpdateBox';qmUpdateBox.setAttribute('aria-labelledby','qmUpdateTitle');
+qmUpdateBox.innerHTML='<div class="qm-modal-form"><div id="qmUpdateTitle" role="heading" aria-level="2"></div><p id="qmUpdateVersion"></p><p id="qmUpdateInfo" role="status"></p><section class="qm-release"><h3 id="qmReleaseTitle"></h3><div id="qmReleaseNotes" tabindex="0"></div></section><label class="qm-field"><span id="qmUpdateAutoLabel"></span><input type="checkbox" id="qmUpdateAuto"></label><footer class="qm-modal-actions"><button type="button" class="pill" id="qmUpdateClose"></button><button type="button" class="pill" id="qmUpdateCheck"></button><button type="button" class="pill primary" id="qmUpdateInstall" hidden></button></footer></div>';
+document.body.append(qmUpdateBox);
+const qmUpdateNotice=document.createElement('aside');
+qmUpdateNotice.id='qmUpdateNotice';qmUpdateNotice.hidden=true;qmUpdateNotice.setAttribute('aria-label','QuietMix');
+qmUpdateNotice.innerHTML='<span class="qm-update-spark" aria-hidden="true">✦</span><div class="qm-update-toast-copy"><strong id="qmUpdateHeadline" role="status"></strong><p id="qmUpdateSummary"></p><button id="qmUpdateDetails" class="pill" type="button"></button></div><button id="qmUpdateDismiss" class="pill" type="button">×</button>';
+document.body.append(qmUpdateNotice);
+const qmU=id=>document.getElementById(id);
+let qmUpdateStatus=null, qmNotified=null, qmFocusReturn=null;
+function qmShowUpdate(e){
+ if(qmUpdateBox.open)return;
+ qmFocusReturn=e?.currentTarget||qmUpdateButton;
+ qmUpdateNotice.hidden=true;
+ qmUpdateBox.classList.toggle('dark',state?.dark===true);qmUpdateBox.showModal();
+}
+qmUpdateButton.onclick=qmUpdateSettings.onclick=qmU('qmUpdateDetails').onclick=qmShowUpdate;
+qmU('qmUpdateDismiss').onclick=()=>{qmUpdateNotice.hidden=true;};
+qmU('qmUpdateClose').onclick=()=>qmUpdateBox.close();
+qmUpdateBox.onclose=()=>{(qmFocusReturn?.closest('[hidden]')?qmUpdateButton:qmFocusReturn)?.focus();};
+qmU('qmUpdateCheck').onclick=()=>post('updateCheck');
+qmU('qmUpdateInstall').onclick=()=>post('updateInstall');
+qmU('qmUpdateAuto').onchange=e=>post('updateAuto',{value:e.target.checked?1:0});
+
+function qmReleaseLines(value){
+ // Plain text only: never load HTML, images or links from a publisher's notes.
+ return String(value||'').replace(/\r/g,'').replace(/<!--[^]*?-->/g,'').split('\n')
+  .map(line=>line.trim()).filter(line=>line&&!/^!\[|^\x60{3}|^[:|]/.test(line)).slice(0,90)
+  .map(line=>line.replace(/!?(?:\[([^\]]+)\]\([^)]*\))/g,'$1').replace(/<[^>]*>/g,'').replace(/[*_`]/g,'').trim()).filter(Boolean);
+}
+function qmRenderRelease(notes,available){
+ const lines=qmReleaseLines(notes), d=qmU('qmReleaseNotes');
+ qmU('qmReleaseTitle').textContent=available?qmCopy('Что нового в обновлении','What’s new in this update'):qmCopy('Что нового в этой версии','What’s new in this build');
+ if(lines.length===0)lines.push(qmCopy('Автор релиза не добавил описание.','The release has no notes.'));
+ d.replaceChildren();
+ let list=null;
+ for(const raw of lines){
+   if(/^[-•]\s/.test(raw)){
+     if(!list){list=document.createElement('ul');d.append(list);}
+     const li=document.createElement('li');li.textContent=raw.replace(/^[-•]\s+/,'');list.append(li);continue;
+   }
+   list=null;
+   const node=document.createElement(/^#{1,6}\s/.test(raw)?'h4':'p');
+   node.textContent=raw.replace(/^#{1,6}\s+/,'');d.append(node);
+ }
+ const bullets=lines.filter(x=>/^[-•]\s/.test(x)).slice(0,2).map(x=>x.replace(/^[-•]\s+/,''));
+ const summary=bullets.length?bullets.join(' · '):lines.filter(x=>!/^#/.test(x)).slice(0,1).join(' ');
+ if(summary.trim())return summary.length>220?summary.slice(0,218)+'…':summary;
+ return qmCopy('Открой описание релиза.','Open the release notes.');
+}
+function qmUpdatePaint(u){
+ if(!u)return;
+ const key=[u.phase,u.auto,u.current,u.next,u.notes,language].join('|');
+ if(qmUpdateStatus===key)return;qmUpdateStatus=key;
+ const available=!!u.next;
+ const ready=available&&u.phase!=='checking'&&u.phase!=='installing';
+ qmUpdateButton.hidden=qmUpdateSettings.hidden=false;
+ qmUpdateButton.dataset.new=available?'true':'false';
+ qmUpdateSettings.textContent=qmCopy('Обновления','Updates');
+ qmUpdateButton.textContent=available?qmCopy('Есть обновление','Update available'):qmCopy('Обновления','Updates');
+ qmU('qmUpdateTitle').textContent=qmCopy('Обновления QuietMix','QuietMix updates');
+ qmU('qmUpdateVersion').textContent=qmCopy('Установлена версия: ','Installed version: ')+u.current;
+ qmU('qmUpdateAutoLabel').textContent=qmCopy('Автоматически проверять обновления','Check for updates automatically');
+ qmU('qmUpdateAuto').checked=!!u.auto;
+ qmU('qmUpdateClose').textContent=qmCopy('Закрыть','Close');
+ qmU('qmUpdateCheck').textContent=qmCopy('Проверить','Check now');
+ qmU('qmUpdateInstall').textContent=qmCopy('Установить и перезапустить','Install and restart');
+ qmU('qmUpdateDetails').textContent=qmCopy('Что нового','What’s new');
+ qmU('qmUpdateDismiss').setAttribute('aria-label',qmCopy('Скрыть уведомление','Dismiss notification'));
+ qmU('qmUpdateCheck').disabled=u.phase==='checking'||u.phase==='installing';
+ qmU('qmUpdateInstall').hidden=!ready;
+ const text={
+  idle:()=>qmCopy('Проверяем только стабильные релизы GitHub.','Only stable GitHub releases are checked.'),
+  checking:()=>qmCopy('Проверяю GitHub…','Checking GitHub…'),
+  current:()=>qmCopy('Новых совместимых стабильных версий нет.','No newer compatible stable releases.'),
+  available:()=>qmCopy('Доступна ','Available: ')+u.next+'. '+qmCopy('Микшер перезапустится только по твоей команде.','The mixer restarts only when you choose to install.'),
+  installing:()=>qmCopy('Скачиваю и проверяю файлы. QuietMix пока продолжает работать.','Downloading and verifying. QuietMix is still running.'),
+  error:()=>qmCopy('Не удалось проверить GitHub. Попробуй позже.','Could not check GitHub. Try again later.'),
+  installError:()=>qmCopy('Не удалось подготовить обновление. Текущая версия не заменена.','Could not prepare the update. The current version was not replaced.')
+ }[u.phase];
+ qmU('qmUpdateInfo').textContent=text?text():'';
+ const summary=qmRenderRelease(available?u.notes:qmCopy('- Обе темы и элементы управления переведены на Liquid Glass.\n- Настройки звука и лимиты приложений открываются внутри QuietMix.\n- Добавлены проверка обновлений и список изменений.','- Liquid Glass controls and both themes.\n- Sound settings and application limits open inside QuietMix.\n- Update checks and release notes.'),available);
+ if(available){
+   qmU('qmUpdateHeadline').textContent=qmCopy('QuietMix ', 'QuietMix ')+u.next+' '+qmCopy('уже доступен','is available');
+   qmU('qmUpdateSummary').textContent=summary;
+ }
+ if(u.phase==='available'&&available&&qmNotified!==u.next){
+   qmNotified=u.next;
+   if(!qmUpdateBox.open){qmUpdateNotice.classList.toggle('dark',state?.dark===true);qmUpdateNotice.hidden=false;}
+ }
+}
+window.qmUpdatePaint=qmUpdatePaint;
+window.qmOpenUpdates=qmShowUpdate;
+
+window.qmUpdatePaint(state?.updater);
+
 /* QuietMix adapter: native inputs and the WebView2 bridge own interaction.
    The upstream engine owns drawing and spring integration only. */
-const qmSelector = '.top .segment,.pill,select,.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .switch,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,[type=range]';
+const qmSelector = '.top .segment,.pill,select,.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .switch,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox,[type=range]';
 function qmInstallGlass() {
   const app = document.getElementById('app');
   const gpu = getGlassEngine();
@@ -4443,7 +4576,7 @@ function qmInstallGlass() {
     if(!host||Array.from(things.values()).some(b=>b.host===host))return;
     const cvs=document.createElement('canvas'), ctx=cvs.getContext('2d');
     if(!ctx)return;
-    const variant=el.matches('.segment')?'tabs':el.matches('input')?'range':el.matches('.switch')?'switch':el.matches('.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,#tourCard,#micCheckDialog,#qmSettingsDialog')?'panel':'button';
+    const variant=el.matches('.segment')?'tabs':el.matches('input')?'range':el.matches('.switch')?'switch':el.matches('.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox')?'panel':'button';
     const b={el,host,cvs,variant,w:0,h:0,r:0,x:0,y:0,dark:false,onScreen:true,key:'',value:{x:0,v:0},press:{x:0,v:0},target:0,tabData:[],active:false};
     const view={canvas:cvs,ctx,visible:false,dirty:true,button:false,step(dt,still){
       if(still) { b.press.x=0; b.value.x=b.target; b.press.v=b.value.v=0; return false; }
@@ -4564,7 +4697,7 @@ function qmInstallGlass() {
   document.addEventListener('scroll',queue,{passive:true,capture:true});
   const obs = new MutationObserver(list=>{
     if(list.some(x=>x.type==='childList'&&([...x.addedNodes,...x.removedNodes].some(n=>n instanceof Element&&!n.matches('.lgm-canvas')) || x.target.matches?.('button[data-mode],#primary,#peakToggle')) ||
-      x.type==='attributes'&&x.target.matches?.(qmSelector+',#app,.deckFold,.advFold,#micCheckDialog,#tourDialog,#qmSettingsDialog')))queue();
+      x.type==='attributes'&&x.target.matches?.(qmSelector+',#app,.deckFold,.advFold,#micCheckDialog,#tourDialog,#qmSettingsDialog,#qmUpdateBox')))queue();
   });
   obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-checked','aria-pressed','hidden','inert','open','class','disabled']});
   queue();

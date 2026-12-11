@@ -119,3 +119,28 @@
 #qmSettingsDialog button{color:var(--qm-dialog-ink);border-color:var(--qm-dialog-line);background:var(--qm-dialog);min-height:35px}
 #qmSettingsDialog .qm-modal-save{background:#276bd3;color:white}
 @media(prefers-reduced-motion:reduce){#qmSettingsDialog[open]{animation:none}}
+#qmUpdateButton[data-new=true]{color:var(--accent);border-color:var(--accent)}
+#qmUpdateBox{--qm-dialog:#f7faff;--qm-dialog-ink:#17243a;--qm-dialog-line:#9ebae8;--qm-dialog-accent:#146ad7;color:var(--qm-dialog-ink);padding:24px;width:min(470px,calc(100vw - 28px));border:1px solid var(--qm-dialog-line);border-radius:26px;background:linear-gradient(145deg,#fff,var(--qm-dialog));box-shadow:0 24px 70px #0005,inset 0 1px 2px #fff9}
+#qmUpdateBox.dark{--qm-dialog:#101726;--qm-dialog-ink:#e7eeff;--qm-dialog-line:#425d89;--qm-dialog-accent:#63b1ff;background:linear-gradient(145deg,#253753,var(--qm-dialog) 60%)}
+#qmUpdateBox::backdrop{background:#01071991;backdrop-filter:blur(7px)}
+#qmUpdateBox[open]{animation:qmGlassRise 220ms cubic-bezier(.22,.74,.24,1) both}
+#qmUpdateTitle{font-size:23px;font-weight:720}#qmUpdateVersion,#qmUpdateInfo{margin:0}#qmUpdateVersion{color:var(--qm-dialog-accent);font-size:13px;font-variant-numeric:tabular-nums}
+#qmUpdateBox button{color:var(--qm-dialog-ink);border-color:var(--qm-dialog-line);background:var(--qm-dialog);min-height:35px}
+#qmUpdateBox button.primary{background:#276bd3;color:white}
+#qmUpdateBox .qm-modal-actions{flex-wrap:wrap}
+#qmUpdateAuto{width:21px;height:21px;accent-color:var(--qm-dialog-accent)}
+@media(prefers-reduced-motion:reduce){#qmUpdateBox[open]{animation:none}}
+.qm-release{min-height:0;border:1px solid var(--qm-dialog-line);border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--qm-dialog) 75%,transparent)}
+.qm-release h3{margin:0 0 7px;font-size:15px}.qm-release h4{margin:8px 0 4px;font-size:14px}.qm-release ul{margin:4px 0;padding-inline-start:20px}.qm-release p,.qm-release li{margin:4px 0;overflow-wrap:anywhere;font-size:13px}
+#qmReleaseNotes{max-height:min(230px,30vh);overflow:auto;scrollbar-width:thin}
+#qmUpdateNotice{position:fixed;z-index:10;inset:auto 18px 78px auto;width:min(378px,calc(100vw - 36px));padding:15px;display:grid;grid-template-columns:38px minmax(0,1fr) 32px;align-items:start;gap:10px;border-radius:22px;border:1px solid #ffffffbd;color:#162946;background:linear-gradient(140deg,#f8fbffeb,#d6e5f7df);box-shadow:0 18px 42px #121f5060,inset 0 1px 2px #fff;backdrop-filter:blur(19px)}
+#qmUpdateNotice[hidden]{display:none}
+#qmUpdateNotice:not([hidden]){animation:qmNotificationPop 690ms cubic-bezier(.16,.88,.22,1.08) both}
+#qmUpdateNotice.dark{background:linear-gradient(135deg,#32476ce9,#121a2ee8);color:#eaf3ff;border-color:#94bdf38a;box-shadow:0 17px 45px #0009,inset 0 1px 2px #cadfff69}
+.qm-update-spark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(155deg,#d2f3ff,#327bf5);border:1px solid #d5faff9d;color:#fff;box-shadow:0 4px 13px #2983f568;font-size:19px}
+#qmUpdateSummary{margin:4px 0 8px;line-height:1.35;font-size:12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#qmUpdateNotice .pill{color:inherit;background:#70b2ff26;border-color:#81a6d77d;min-height:30px}
+#qmUpdateDismiss{padding:0;width:30px;font-size:17px}
+@keyframes qmNotificationPop{0%{opacity:0;transform:translate(16px,21px) scale(.81);filter:blur(7px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){#qmUpdateNotice:not([hidden]){animation:none}}
+#qmSettingsDialog .qm-settings-update-link{justify-self:start;margin-top:3px}

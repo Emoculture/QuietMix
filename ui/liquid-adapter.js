@@ -1,6 +1,6 @@
 /* QuietMix adapter: native inputs and the WebView2 bridge own interaction.
    The upstream engine owns drawing and spring integration only. */
-const qmSelector = '.top .segment,.pill,select,.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .switch,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,[type=range]';
+const qmSelector = '.top .segment,.pill,select,.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .switch,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox,[type=range]';
 function qmInstallGlass() {
   const app = document.getElementById('app');
   const gpu = getGlassEngine();
@@ -22,7 +22,7 @@ function qmInstallGlass() {
     if(!host||Array.from(things.values()).some(b=>b.host===host))return;
     const cvs=document.createElement('canvas'), ctx=cvs.getContext('2d');
     if(!ctx)return;
-    const variant=el.matches('.segment')?'tabs':el.matches('input')?'range':el.matches('.switch')?'switch':el.matches('.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,#tourCard,#micCheckDialog,#qmSettingsDialog')?'panel':'button';
+    const variant=el.matches('.segment')?'tabs':el.matches('input')?'range':el.matches('.switch')?'switch':el.matches('.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox')?'panel':'button';
     const b={el,host,cvs,variant,w:0,h:0,r:0,x:0,y:0,dark:false,onScreen:true,key:'',value:{x:0,v:0},press:{x:0,v:0},target:0,tabData:[],active:false};
     const view={canvas:cvs,ctx,visible:false,dirty:true,button:false,step(dt,still){
       if(still) { b.press.x=0; b.value.x=b.target; b.press.v=b.value.v=0; return false; }
@@ -143,7 +143,7 @@ function qmInstallGlass() {
   document.addEventListener('scroll',queue,{passive:true,capture:true});
   const obs = new MutationObserver(list=>{
     if(list.some(x=>x.type==='childList'&&([...x.addedNodes,...x.removedNodes].some(n=>n instanceof Element&&!n.matches('.lgm-canvas')) || x.target.matches?.('button[data-mode],#primary,#peakToggle')) ||
-      x.type==='attributes'&&x.target.matches?.(qmSelector+',#app,.deckFold,.advFold,#micCheckDialog,#tourDialog,#qmSettingsDialog')))queue();
+      x.type==='attributes'&&x.target.matches?.(qmSelector+',#app,.deckFold,.advFold,#micCheckDialog,#tourDialog,#qmSettingsDialog,#qmUpdateBox')))queue();
   });
   obs.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-checked','aria-pressed','hidden','inert','open','class','disabled']});
   queue();

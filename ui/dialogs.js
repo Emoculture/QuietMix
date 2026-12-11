@@ -62,7 +62,7 @@ function qmOpenBehavior(){
  const key=qmSelect(b.keys.map(k=>[k.value,k.label]),b.key);
  qmOpen(qmCopy('Речь и управление','Speech and controls'),[
    qmField(qmCopy('Фильтр речи','Speech filter'),filter),qmField(qmCopy('Возврат громкости','Volume recovery'),recovery),
-   qmField(qmCopy('Модификаторы','Modifiers'),mods),qmField(qmCopy('Клавиша паузы','Pause key'),key)
+   qmField(qmCopy('Модификаторы','Modifiers'),mods),qmField(qmCopy('Клавиша паузы','Pause key'),key),updates
  ],()=>{
    qmSave.disabled=true;
    clearTimeout(qmSavingTimer);

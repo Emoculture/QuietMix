@@ -11,15 +11,17 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.1.1")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.1-fix")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.2.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion(QuietMix.QuietUpdate.Current)]
 
 namespace QuietMix {
   static class Program {
-    internal static bool UseWeb=true;
+    internal static bool UseWeb=true, UpdateInstallFailed;
     [STAThread] static void Main(string[] args){WebAssets.Register();MainCore(args);}
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     static void MainCore(string[] args) {
+      if(args.Length>0&&args[0]=="--quietmix-apply"){QuietUpdate.Apply(args);return;}
+      if(args.Length>=2&&args[0]=="--quietmix-clean"){QuietUpdate.CleanAfterHelper(args[1]);UpdateInstallFailed=args.Contains("--quietmix-update-failed");}
       UseWeb=!args.Contains("--classic");
       if(args.Length==2&&args[0]=="--web-preview"){WebPreview(args[1]);return;}
       if(args.Length==2 && (args[0]=="--preview"||args[0]=="--preview-flat")) { Theme.View.Glass=args[0]=="--preview"; Preview(args[1]); return; }
@@ -76,6 +78,7 @@ namespace QuietMix {
     public int Amount=75, Threshold=-38, Profile=0, HotMods=3, HotKey=(int)Keys.F9;
     public bool Smooth, Filter=true, LimitMode=true;
     public bool PeakGuardEnabled, TourSeen, English;
+    public bool AutoUpdate=true;
     public readonly HashSet<string> PeakApps=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     public bool GuardsPeaks(string app){return PeakGuardEnabled&&PeakApps.Contains(app)&&!Excluded.Contains(app);}
     public int GlobalCap=65;
@@ -109,6 +112,7 @@ namespace QuietMix {
           if(p.Length==2&&p[0]=="filter")x.Filter=p[1]!="0";
           if(p.Length==2&&p[0]=="limitmode")x.LimitMode=p[1]!="0";
           if(p.Length==2&&p[0]=="tourseen")x.TourSeen=p[1]=="1";
+          if(p.Length==2&&p[0]=="autoUpdate")x.AutoUpdate=p[1]!="0";
           if(p.Length==2&&p[0]=="language")x.English=p[1]=="en";
           if(p.Length==2&&p[0]=="peakguard")x.PeakGuardEnabled=p[1]=="1";
           if(p.Length==2&&p[0]=="peakapp"){var k=Decode(p[1]);if(k.Length>0&&k.Length<=255&&x.PeakApps.Count<64)x.PeakApps.Add(k);}
@@ -130,6 +134,7 @@ namespace QuietMix {
       var lines=new List<string>{"amount|"+Amount,"threshold|"+Threshold,"mic|"+Encode(Device),"profile|"+Profile,"hotmods|"+HotMods,"hotkey|"+HotKey,"smooth|"+(Smooth?1:0),"filter|"+(Filter?1:0)};
       lines.Add("tourseen|"+(TourSeen?1:0));
       lines.Add("language|"+(English?"en":"ru"));
+      lines.Add("autoUpdate|"+(AutoUpdate?"1":"0"));
       lines.Add("peakguard|"+(PeakGuardEnabled?1:0));
       lines.AddRange(PeakApps.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase).Select(x=>"peakapp|"+Encode(x)));
       lines.Add("limitmode|"+(LimitMode?1:0));lines.Add("globalcap|"+GlobalCap);
