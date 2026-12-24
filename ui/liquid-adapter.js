@@ -1,6 +1,6 @@
 /* QuietMix adapter: native inputs and the WebView2 bridge own interaction.
    The upstream engine owns drawing and spring integration only. */
-const qmSelector = '.pill,select:not([hidden]),.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox,[type=range]';
+const qmSelector = '.top .segment,.pill,select:not([hidden]),.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass,.matrix .card,.matrix .cardAction,.matrix .per,.presets button,#tourCard,#micCheckDialog,#qmSettingsDialog,#qmUpdateBox,[type=range]';
 function qmInstallGlass() {
   const app = document.getElementById('app');
   const gpu = getGlassEngine();
@@ -31,10 +31,24 @@ function qmInstallGlass() {
       return a||c;
     },lens(){
       if(!b.active||b.w<2||b.h<2)return null;
-      const {w,h,dark}=b, p=clamp01(b.press.x), base=color(dark?'#181c29':'#e9edf7'), accent=color(dark?'#399efa':'#1f71e6');
-      const tint=color(el.id==='primary'?(dark?'#2256ae':'#a6cfff'):dark?'#2a3344':'#f1f5ff');
+      const {w,h,dark}=b, p=clamp01(b.press.x), base=color(dark?'#1a1a1a':'#ececec'), accent=color(dark?'#399efa':'#1f71e6');
+      const tint=color(el.id==='primary'?(dark?'#2256ae':'#a6cfff'):dark?'#242424':'#f5f5f5');
       let hx=w/2-1, hy=h/2-1, cx=w/2, cy=h/2, rad=b.r, paint=null;
       let optical=.38, bevel=36, strength=.69;
+      const backdrop=back=>{
+        const g=back.createLinearGradient(0,0,w,h);
+        g.addColorStop(0,dark?'#323232':'#ffffff');
+        g.addColorStop(.52,dark?'#1d1d1d':'#eeeeee');
+        g.addColorStop(1,dark?'#292929':'#dedede');
+        back.fillStyle=g;back.fillRect(0,0,w,h);
+        back.lineWidth=.65;back.strokeStyle=dark?'#ffffff20':'#30303023';
+        const rows=Math.max(3,Math.min(26,Math.round(h/11)));
+        for(let i=0;i<rows;i++){
+          const y=(i+.5)*h/rows;
+          back.beginPath();back.moveTo(0,y);
+          back.bezierCurveTo(w*.37,y-h*.13,w*.53,y+h*.18,w,y-h*.095);back.stroke();
+        }
+      };
       if(variant==='tabs'){
         const first=b.tabData[0],last=b.tabData.at(-1),v=clamp01(b.value.x);
         if(!first||!last)return null;
@@ -42,14 +56,7 @@ function qmInstallGlass() {
         hx=(first.w+(last.w-first.w)*v)/2-1;hy=Math.min(first.h,h-6)/2;rad=hy;
         const motion=Math.min(1,Math.abs(b.target-b.value.x)*4);hy+=motion*1.6;hx+=motion*3;
         optical=.62+p*.25;
-        paint=back=> {
-          back.fillStyle=dark?'#141925':'#dfe8f7';back.fillRect(0,0,w,h);
-          for(const q of b.tabData){
-            if(q.visuals) continue;
-            back.fillStyle=dark?'#dce9ff':'#253859';back.globalAlpha=.45;
-            back.font=q.font;back.textAlign='center';back.textBaseline='middle';back.fillText(q.label,q.x,cy);back.globalAlpha=1;
-          }
-        };
+        paint=backdrop;
       } else if(variant==='range'||variant==='switch'){
         const v=clamp01(b.value.x),vertical=b.vertical;
         if(variant==='switch'){hx=hy=Math.min(9,h*.31)+p;cx=4+hy+v*Math.max(0,w-8-2*hy);}
@@ -65,27 +72,19 @@ function qmInstallGlass() {
           else {back.globalAlpha=v*.8;back.fillRect(0,0,w,h);back.globalAlpha=1;}
         };
       } else if(variant==='panel'){
-        optical=.26;bevel=28;strength=.55;
-        paint=back=>{
-          const g=back.createLinearGradient(0,0,w,h);
-          g.addColorStop(0,dark?'#252d42':'#fbfdff');g.addColorStop(.58,dark?'#101521':'#e8effb');g.addColorStop(1,dark?'#20283a':'#dce7f7');
-          back.fillStyle=g;back.fillRect(0,0,w,h);
-          const light=back.createRadialGradient(w*.23,0,0,w*.23,0,Math.max(5,w*.72));
-          light.addColorStop(0,dark?'rgba(75,125,218,0.28)':'rgba(148,185,255,0.28)');
-          light.addColorStop(1,'rgba(120,155,240,0)');
-          back.fillStyle=light;back.fillRect(0,0,w,h);
-        };
+        optical=.50;bevel=32;strength=.62;
+        paint=backdrop;
       } else {
         hx-=p*1.4;hy-=p*.9;
         paint=back=>{
           const g=back.createLinearGradient(0,0,w,h);
-          g.addColorStop(0, dark?'#37475f':'#fafcff');
-          g.addColorStop(1, el.id==='primary'?(dark?'#2455a3':'#9fc6ff'):(dark?'#182131':'#dce7f8'));
+          g.addColorStop(0, el.id==='primary'?(dark?'#37475f':'#fafcff'):(dark?'#393939':'#fafafa'));
+          g.addColorStop(1, el.id==='primary'?(dark?'#2455a3':'#9fc6ff'):(dark?'#202020':'#e6e6e6'));
           back.fillStyle=g;back.fillRect(0,0,w,h);
         };
       }
       const unit= Math.min(1, Math.max(.12,hy/31));
-      return {left:0,top:0,width:w,height:h,unit,cx,cy,hx:Math.max(1,hx),hy:Math.max(1,hy),radius:rad,bodyX:0,bevel,shadow:.08,shadowSoftness:18,shadowOffset:10,strength,color:variant==='range'||variant==='switch'?accent:tint,surface:base,edgeClear:0,border:color(dark?'#e1efff':'#fff'),borderAlpha:dark?.42:.82,refraction:{paint,refract:13+19*p,magnify:optical*.13,dispersion:.13*optical,blurCenter:variant==='panel'?4:.25,blurEdge:variant==='panel'?7:1.75,frost:variant==='panel'?.39:.18},cursorLight:variant!=='panel',pointerLight:variant!=='panel',screenX:b.x+cx,screenY:b.y+cy};
+      return {left:0,top:0,width:w,height:h,unit,cx,cy,hx:Math.max(1,hx),hy:Math.max(1,hy),radius:rad,bodyX:0,bevel,shadow:.08,shadowSoftness:18,shadowOffset:10,strength,color:variant==='range'||variant==='switch'?accent:tint,surface:base,edgeClear:0,border:color(dark?'#e9e9e9':'#fff'),borderAlpha:dark?.42:.82,refraction:{paint,refract:(variant==='panel'||variant==='tabs'?14:13)+19*p,magnify:optical*.13,dispersion:.13*optical,blurCenter:variant==='panel'?1.1:.25,blurEdge:variant==='panel'?3:1.75,frost:variant==='panel'?.22:.18},cursorLight:variant!=='panel',pointerLight:variant!=='panel',screenX:b.x+cx,screenY:b.y+cy};
     },drawn(){host.classList.add('lgm-ready');},lost(){
       dead=true; for(const q of things.values())q.host.classList.remove('lgm-ready');
       document.documentElement.dataset.liquidRenderer="css";window.qmFallbackGlass?.();
@@ -111,7 +110,7 @@ function qmInstallGlass() {
     b.r=parseFloat(getComputedStyle(host).borderTopLeftRadius)||Math.min(b.h/2,17);
     b.vertical=host.classList.contains('volPillar');
     if(b.variant==='tabs'){
-      b.tabData=Array.from(host.querySelectorAll('button[data-mode]')).map(q=>({x:q.offsetLeft+q.offsetWidth/2,w:q.offsetWidth,h:q.offsetHeight,font:getComputedStyle(q).font,label:q.textContent,visuals:q===document.activeElement}));
+      b.tabData=Array.from(host.querySelectorAll('button[data-mode]')).map(q=>({x:q.offsetLeft+q.offsetWidth/2,w:q.offsetWidth,h:q.offsetHeight,label:q.textContent}));
       b.target=host.querySelector('[data-mode=voice]').getAttribute('aria-pressed')==='true'?1:0;
     } else if(b.variant==='range') b.target=(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min));
     else if(b.variant==='switch')b.target=(el.checked||el.getAttribute('aria-checked')==='true')?1:0;

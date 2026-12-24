@@ -1,0 +1,44 @@
+name: Build and publish QuietMix Neutral Glass Preview 2
+on:
+  push:
+    branches: [release/neutral-glass-preview-2]
+permissions:
+  contents: write
+concurrency:
+  group: quietmix-neutral-preview-2
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.repository == 'Emoculture/QuietMix'
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build Windows x64 package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $html = Get-Content -Raw -LiteralPath 'src/quietmix.html'
+          if ($html -match 'qmProDiagnostics|material-particle-pass|gfLayerCount|gravity-field-private|sourceMappingURL') { throw 'Private optics or source maps in public build' }
+          if (Test-Path -LiteralPath 'ui/vendor/gravity-field-private') { throw 'Private sources not allowed' }
+          $version = '1.0.4370.26'
+          $pkg = Join-Path $env:RUNNER_TEMP 'webview2.zip'
+          $sdk = Join-Path $env:RUNNER_TEMP 'webview2sdk'
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$version/microsoft.web.webview2.$version.nupkg" -OutFile $pkg
+          $expected = '1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4'
+          if ((Get-FileHash -LiteralPath $pkg -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected WebView2 SDK digest' }
+          Expand-Archive -LiteralPath $pkg -DestinationPath $sdk
+          ./build.ps1 -SdkPath $sdk
+          $exe = Get-Item -LiteralPath 'dist/QuietMix.exe'
+          if ($exe.VersionInfo.FileVersion -ne '1.0.3.2') { throw 'Incorrect preview file version' }
+          New-Item -ItemType Directory -Force -Path 'dist/NOTICES' | Out-Null
+          Copy-Item -Path 'third-party/*.txt' -Destination 'dist/NOTICES/'
+          Copy-Item -LiteralPath 'docs/RELEASE-1.0.3-preview.2.md' -Destination 'dist/README.md'
+          $files = 'dist/QuietMix.exe','dist/README.md','dist/NOTICES'
+          Compress-Archive -Path $files -DestinationPath 'dist/QuietMix-Neutral-Glass-Windows-x64.zip'
+      - name: Publish preview without replacing stable
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.3-preview.2 dist/QuietMix-Neutral-Glass-Windows-x64.zip --target $env:GITHUB_SHA --prerelease --latest=false --title 'QuietMix 1.0.3 Preview 2 · Neutral Glass' --notes-file docs/RELEASE-1.0.3-preview.2.md
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub refused to publish the preview' }

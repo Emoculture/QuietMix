@@ -11,8 +11,8 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.2.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion(QuietMix.QuietUpdate.Current)]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.3.2")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.3-preview.2")]
 
 namespace QuietMix {
   static class Program {

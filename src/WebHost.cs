@@ -352,7 +352,7 @@ namespace QuietMix {
     QuietUpdate.Release updateCandidate;
     string updatePhase=Program.UpdateInstallFailed?"installError":"idle";
     DateTime nextUpdateUtc=DateTime.UtcNow.AddSeconds(Program.UpdateInstallFailed?600:12);
-    object WebUpdateState(){return new { phase=updatePhase, current=QuietUpdate.Current, next=updateCandidate==null?"":updateCandidate.Version, notes=updateCandidate==null?"":updateCandidate.Notes, auto=prefs.AutoUpdate };}
+    object WebUpdateState(){return new { phase=updatePhase, current="1.0.3-preview.2", next=updateCandidate==null?"":updateCandidate.Version, notes=updateCandidate==null?"":updateCandidate.Notes, auto=prefs.AutoUpdate };}
 
     async void CheckQuietUpdate(){
       if(shotPath!=null||closing||testMode||updatePhase=="checking"||updatePhase=="installing")return;

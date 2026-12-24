@@ -237,3 +237,40 @@
 #app .top .qm-brand-copy{display:grid;align-content:center;gap:4px;min-width:0}
 #app .top .qm-brand-copy b{font-size:clamp(23px,3vw,31px);line-height:1;letter-spacing:-.043em;font-weight:745}
 #app .top .qm-brand-copy small{font-size:11px;line-height:1.15;font-weight:550;letter-spacing:.025em}
+
+/* QuietMix Neutral Glass. Optics use only the upstream MIT WebGL2 engine. */
+#app:not(.flat){--neutral-glass:#ffffff50;--neutral-rim:#ffffffa8;--neutral-ink:#191919;--neutral-muted:#515151;--qm-stage:#ececec;--qm-rule:#aaa}
+#app.dark:not(.flat){--neutral-glass:#ffffff12;--neutral-rim:#ffffff42;--neutral-ink:#f7f7f7;--neutral-muted:#c6c6c6;--qm-stage:#141414;--qm-rule:#ffffff26}
+@media not (forced-colors:active){
+ #app:not(.flat) .stage .light{
+  background:radial-gradient(ellipse at 75% 4%,#fff7,transparent 58%),linear-gradient(145deg,#e1e1e1,#f5f5f5,#dadada);
+ }
+ #app.dark:not(.flat) .stage .light{
+  background:radial-gradient(ellipse at 75% 4%,#ffffff26,transparent 58%),linear-gradient(145deg,#131313,#222,#0d0d0d);
+ }
+ #app:not(.flat) .top .segment,
+ #app:not(.flat) :is(.stage .iosTile,.voiceDeckGlass,.voiceFootGlass,.matrix .card){
+  background:var(--neutral-glass)!important;border-color:var(--neutral-rim)!important;
+  box-shadow:inset 0 1px 0 #ffffff35,0 8px 26px #0002;
+  backdrop-filter:none!important;
+ }
+ #app:not(.flat) :is(.stage .iosTile,.matrix .card,.voiceDeckGlass,.voiceFootGlass)::before,
+ #app:not(.flat) .stage .iosTile::after{display:none}
+ #app:not(.flat) :is(.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass).lgm-ready{position:relative}
+ #app:not(.flat) :is(.volumeTile,.sourceBoard,.voiceDeckGlass,.voiceFootGlass).lgm-ready>.lgm-panel,
+ #app:not(.flat) .matrix .card.lgm-ready>.lgm-panel{opacity:.74}
+ #app:not(.flat) .top .segment::before{
+  background:#ffffff7d;border:1px solid #ffffffab;box-shadow:inset 0 1px 2px #fff7,0 2px 6px #0002;backdrop-filter:none;
+ }
+ #app.dark:not(.flat) .top .segment::before{background:#ffffff24;border-color:#ffffff6c;box-shadow:inset 0 1px 2px #fff3,0 2px 6px #0005}
+ #app:not(.flat) .top .segment button{color:var(--neutral-muted)}
+ #app:not(.flat) .top .segment button[aria-pressed=true],
+ #app:not(.flat) .presets button{color:var(--neutral-ink)}
+ #app:not(.flat) .presets button.active{background:var(--neutral-glass);border-color:var(--neutral-rim)}
+}
+@media(forced-colors:active){
+ #app .top .segment{background:Canvas;border-color:CanvasText}
+ #app .top .segment button{color:ButtonText}
+ #app .top .segment button[aria-pressed=true]{color:HighlightText;background:Highlight}
+ #app .top .segment::before{display:none}
+}
